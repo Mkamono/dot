@@ -26,3 +26,7 @@ key = 'option+s'
 [[hotkeys]]
 bundle_id = 'com.mkamono.Pulse'
 key = 'option+p'
+
+[[hotkeys]]
+bundle_id = 'com.openai.codex'
+key = 'option+a'
