@@ -1,6 +1,8 @@
 [tools]
+deno = "2.9.5"
 gcloud = "latest"
 node = "lts"
+pipx = "latest"
 python = "3.14"
 yt-dlp = "latest"
 
