@@ -101,3 +101,10 @@ auto_env = true
 env = []
 EOF
 '''
+
+[bootstrap.packages."macos-app:pulse"]
+version = "0.1.0"
+url = "https://github.com/Mkamono/pulse/releases/download/v{{version}}/Pulse-{{version}}-arm64.zip"
+sha256 = "693cbc9a8dd53af50c3e9994650e10548d4d24ecaa3d3d79a482a6725b300310"
+artifact = "Pulse.app"
+os = "macos/arm64"
