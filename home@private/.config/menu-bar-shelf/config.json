@@ -1,6 +1,5 @@
 {
   "separateBar" : [
-    "app.monitorcontrol.MonitorControl",
     "com.bitwarden.desktop",
     "com.google.drivefs",
     "com.local.remap",
