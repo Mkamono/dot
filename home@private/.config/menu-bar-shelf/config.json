@@ -2,7 +2,6 @@
   "separateBar" : [
     "com.bitwarden.desktop",
     "com.google.drivefs",
-    "com.local.remap",
     "io.tailscale.ipn.macsys",
     "leits.MeetingBar"
   ]
