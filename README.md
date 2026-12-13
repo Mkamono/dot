@@ -18,10 +18,16 @@ macOSではmiseでPython 3.14とyt-dlpを導入する。プロジェクトごと
 ### 初回に行うこと
 
 - システム設定の「バッテリー」から、標準の充電上限を80%に設定する。 [Appleの手順](https://support.apple.com/ja-jp/102338)
-- Google日本語入力を入力ソースに追加する。Rayvyとremapを起動して必要なアクセシビリティ権限を許可する。
+- Google日本語入力を入力ソースに追加する。Rayvy、remap、Menu Bar Shelf にアクセシビリティを許可する。Menu Bar Shelf にはアイコン取得用に画面収録も許可する。
 - Tailscaleにサインインする。DockのArrove Duoは `dev-vm` リポジトリの手順で作る。
 - Mac App Storeにサインインして `mise run install:app-store` を実行する。購入済みのLINEとPrime Videoを導入する。
 - `mise run install:melissa` でMelissaの公式パッケージを導入する。インストーラの実行には管理者権限が必要。
+
+### Menu Bar Shelf
+
+[Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf) は Apple Silicon の macOS 27 以降でログイン時に起動する。アイコンの右クリックから「表示するアプリを設定…」で表示先を変更できる。
+
+`private` の Mac 間で `~/.config/menu-bar-shelf/config.json` を mise の履歴経由で同期する。同期するのは別バーに置くアプリのバンドル ID のみ。リポジトリは公開されているため ID は外部からも見える。権限は Mac ごとに設定する。対象アプリの起動後に反映されない場合は「同期した設定を再適用」を選ぶ。
 
 ### 音楽制作ツール
 
