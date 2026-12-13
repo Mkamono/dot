@@ -22,3 +22,7 @@ key = 'option+i'
 [[hotkeys]]
 bundle_id = 'com.tinyspeck.slackmacgap'
 key = 'option+s'
+
+[[hotkeys]]
+bundle_id = 'com.mkamono.Pulse'
+key = 'option+p'
