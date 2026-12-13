@@ -18,3 +18,7 @@ key = 'option+b'
 [[hotkeys]]
 bundle_id = 'com.apple.systempreferences'
 key = 'option+i'
+
+[[hotkeys]]
+bundle_id = 'com.tinyspeck.slackmacgap'
+key = 'option+s'
