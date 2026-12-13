@@ -5,18 +5,6 @@ python = "3.14"
 yt-dlp = "latest"
 
 [bootstrap.hooks]
-# Logi Options+ installs this optional webcam auto-framing agent.
-post-packages = '''
-agent=com.logitech.LogiRightSight.Agent
-if [ -f "/Library/LaunchAgents/$agent.plist" ]; then
-    uid=$(/usr/bin/id -u)
-    /bin/launchctl disable "user/$uid/$agent"
-    if /bin/launchctl print "gui/$uid/$agent" >/dev/null 2>&1; then
-        /bin/launchctl bootout "gui/$uid/$agent"
-    fi
-fi
-'''
-
 # Install Python before the gcloud installer runs on a clean Mac.
 pre-tools = '''
 mise="$HOME/.local/bin/mise"
