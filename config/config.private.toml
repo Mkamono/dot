@@ -21,12 +21,20 @@ set -eu
 [ "$(/usr/bin/uname -s)" = Darwin ] || exit 1
 receipt=com.ikmultimedia.productmanager
 app='/Applications/IK Product Manager.app'
-if [ -d "$app" ] && /usr/sbin/pkgutil --pkg-info "$receipt" >/dev/null 2>&1; then
+version=1.1.16
+installed=$(/usr/bin/plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist" 2>/dev/null || true)
+if [ -n "$installed" ] && /usr/sbin/pkgutil --pkg-info "$receipt" >/dev/null 2>&1 &&
+    /usr/bin/awk -v current="$installed" -v target="$version" 'BEGIN {
+        split(current, a, "[.]"); split(target, b, "[.]")
+        for (i = 1; i <= 3; i++) {
+            if (a[i]+0 > b[i]+0) exit 0
+            if (a[i]+0 < b[i]+0) exit 1
+        }
+    }'; then
     printf '%s\n' 'IK Product Managerは導入済みです。'
     exit 0
 fi
 
-version=1.1.16
 url="https://g1.ikmultimedia.com/plugins/ProductManager/ik_product_manager_$version.dmg"
 sha256=8240a9bd17f60442caa028fe827ce584a21ff9a2239829a97ed5f0f57eee82f9
 temp_dir=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/mise-ik-product-manager.XXXXXXXX")

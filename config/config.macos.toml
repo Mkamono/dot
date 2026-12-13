@@ -1,6 +1,8 @@
 [tools]
 gcloud = "latest"
 node = "lts"
+python = "3.14"
+yt-dlp = "latest"
 
 [bootstrap.hooks]
 # Logi Options+ installs this optional webcam auto-framing agent.
@@ -15,11 +17,25 @@ if [ -f "/Library/LaunchAgents/$agent.plist" ]; then
 fi
 '''
 
-# The gcloud installer needs Python 3.14 on macOS. Keep it out of [tools]
-# so each project still controls its own Python version.
+# Install Python before the gcloud installer runs on a clean Mac.
 pre-tools = '''
 mise="$HOME/.local/bin/mise"
 "$mise" where python@3.14 >/dev/null 2>&1 || "$mise" install --quiet python@3.14
+'''
+
+# Keep the AC display timer separate from the battery timer.
+post-tools = '''
+timers=$(/usr/bin/pmset -g custom)
+for profile in AC Battery; do
+    case "$profile" in
+        AC) flag=-c; minutes=10 ;;
+        Battery) flag=-b; minutes=2 ;;
+    esac
+    current=$(printf '%s\n' "$timers" | /usr/bin/awk -v p="$profile" '$2=="Power:" {active=($1==p)} active && $1=="displaysleep" {print $2}')
+    if [ -n "$current" ] && [ "$current" != "$minutes" ]; then
+        /usr/bin/sudo /usr/bin/pmset "$flag" displaysleep "$minutes" || exit 1
+    fi
+done
 '''
 
 [env]
@@ -27,7 +43,6 @@ TF_CLI_ARGS_plan = "--parallelism=50"
 TF_CLI_ARGS_apply = "--parallelism=50"
 
 [bootstrap.packages]
-"brew:docker-compose" = "latest"
 "brew:mas" = "latest"
 "brew-cask:aside" = "latest"
 "brew-cask:chatgpt" = { adopt = true }
@@ -64,3 +79,174 @@ eval "$("$HOME/.local/bin/mise" activate zsh)"
 [tasks."install:app-store"]
 description = "App StoreからLINEとPrime Videoを導入"
 run = "mas install 539883307 545519333"
+
+# Dock pins are local to each Mac.
+[bootstrap.macos.defaults."com.apple.dock"]
+orientation = "bottom"
+tilesize = 50
+magnification = true
+largesize = 64
+show-recents = false
+mineffect = "scale"
+wvous-br-corner = 1
+
+[bootstrap.macos.defaults."com.apple.finder"]
+CreateDesktop = false
+AppleShowAllExtensions = true
+FXEnableExtensionChangeWarning = false
+FXDefaultSearchScope = "SCev"
+NewWindowTarget = "PfAF"
+ShowHardDrivesOnDesktop = true
+ShowExternalHardDrivesOnDesktop = true
+
+[bootstrap.macos.defaults."com.apple.WindowManager"]
+HideDesktop = true
+EnableStandardClickToShowDesktop = false
+
+[bootstrap.macos.defaults."NSGlobalDomain"]
+AppleInterfaceStyle = "Dark"
+AppleLanguages = ["ja-JP"]
+AppleLocale = "ja_JP"
+AppleShowAllExtensions = true
+AppleKeyboardUIMode = 2
+KeyRepeat = 2.0
+InitialKeyRepeat = 15.0
+NSAutomaticCapitalizationEnabled = true
+NSAutomaticPeriodSubstitutionEnabled = true
+"com.apple.mouse.scaling" = 3.0
+"com.apple.trackpad.scaling" = 3.0
+"com.apple.swipescrolldirection" = true
+
+[bootstrap.macos.defaults."com.apple.AppleMultitouchTrackpad"]
+Clicking = true
+Dragging = true
+TrackpadThreeFingerDrag = false
+
+[bootstrap.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
+Clicking = true
+Dragging = true
+TrackpadThreeFingerDrag = false
+
+# Preserve the key mappings themselves when disabling system shortcuts.
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["15", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["16", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["17", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["18", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["19", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["20", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["21", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["22", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["23", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["24", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["25", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["26", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["75", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["76", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["118", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["119", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["120", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["121", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["257", "enabled"]
+value = false
+
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["258", "enabled"]
+value = false
+
+[bootstrap.settings.macos.power]
+lowpowermode = 0

@@ -11,7 +11,9 @@ MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/macos --dry-run
 
 出力を確認して `--dry-run` を外す。個人用アプリも入れる場合は、プレビューと適用の両方で `mise` の直後に `-E private` を付ける。個人用の構成を適用するときは `--save-env` も付け、再ログイン後の設定同期でも `private` が選ばれるようにする。セットアップ後は新しいターミナルを開く。
 
-GoとPythonのバージョンは必要なプロジェクトの `mise.toml` で指定する。gcloudのインストールに必要なPython 3.14はbootstrapが用意する。Gitの設定は各Macで管理する。
+macOSではmiseでPython 3.14とyt-dlpを導入する。プロジェクトごとのPython・Goは各 `mise.toml` で指定する。Gitの設定は各Macで管理する。
+
+入力、外観、Finder、デスクトップの項目非表示、Dockの表示設定、電源設定はbootstrapで適用する。Dockの固定アプリは端末ごとに選ぶ。設定によっては再ログイン後に反映される。
 
 ### 初回に行うこと
 
@@ -25,14 +27,14 @@ GoとPythonのバージョンは必要なプロジェクトの `mise.toml` で�
 
 - Studio One 6はライセンスに対応する公式DMGから導入して認証する。既存の曲と音源は `~/Documents/Studio One` の `Songs` と `Sound Sets` から復元する。 [公式の導入手順](https://support.presonus.com/hc/en-us/articles/8847848511117-Studio-One-6-Installing-Studio-One-from-DMG-on-macOS)
 - Melodyne 5はCelemonyアカウントからインストーラを取得し、本体とプラグインを導入して認証する。 [公式の導入手順](https://helpcenter.celemony.com/M5/doc/melodyneEssential5/en/M5tour_InstallationActivation?env=live)
-- `private` のbootstrapは、公式インストーラからIK Product Managerも導入する。アプリにサインインし、AmpliTube 5とTONEXを導入・認証する。 [IK Product Manager](https://ikmultimedia.com/pages/ik-product-manager)
+- `private` のbootstrapは、公式インストーラからIK Product Managerを導入し、指定版より古い場合は更新する。アプリにサインインし、AmpliTube 5とTONEXを導入・認証する。 [IK Product Manager](https://ikmultimedia.com/pages/ik-product-manager)
 - MPD218 EditorはMPD218を登録済みのinMusicアカウントからダウンロードする。 [Akaiの案内](https://support.akaipro.com/en/support/solutions/articles/69000801286-akai-pro-mpd218-frequently-asked-questions)
 
 ### 移行前の検証
 
 まずTartのクリーンなmacOSでセットアップを試す。ローカルの検証用リポジトリを使う場合は `--adopt` の対象にそのパスを渡す。本番と同じ同期先を使う前に、書き込み可能な検証用リポジトリで履歴の自動同期を確認する。
 
-1. 共通設定を適用して再ログインする。zsh、mise本体、Node.jsのLTS、gcloud、`docker-compose` の実行と、`private` を選んだ場合の導入対象を確認する。
+1. 共通設定を適用して再ログインする。zsh、mise本体、Node.jsのLTS、gcloud、Python 3.14、yt-dlp の実行と、`private` を選んだ場合の導入対象を確認する。
 2. Rayvyの `Option+B` で共通構成ではAside、`private` ではZenを開く。`Command+Shift+V` でクリップボード履歴を開く。Rayvyで `Option+↑`（全体）、`Option+←`（左）、`Option+→`（右）、`Option+↓`（下）のウインドウ配置を確認する。remapのキー変換とFinderの並べ替えも確認する。
 3. Logi Options+の導入後、bootstrapはログインユーザーのWebカメラ自動フレーミング機能「RightSight」を無効にする。再ログイン後もRightSightが停止していることを確認する。Logitechの機器設定とTailscale経由のArrove Duoは実機でも確認する。 [Logi Options+の対応機器と機能](https://support.logi.com/hc/en-gb/articles/26234733929111-Getting-Started-Logi-Options)
 4. 実機への移行前に現行設定と履歴を保存する。旧 `~/.config/mise.toml` の `XDG_CONFIG_HOME` 指定と、`~/.zprofile` のHomebrew版mise起動設定を退役させ、`mise config ls` と `command -v mise` で参照先を確かめる。
