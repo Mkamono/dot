@@ -14,6 +14,18 @@
       "variants": []
     },
     {
+      "path": "home/.config/menu-bar-shelf/config.json",
+      "autosave": true,
+      "encrypt": false,
+      "variants": [
+        {
+          "os": [],
+          "profile": "private",
+          "default": false
+        }
+      ]
+    },
+    {
       "path": "home/.config/rayvy/config.toml",
       "autosave": true,
       "encrypt": false,
@@ -41,5 +53,7 @@
     "~/.config/mise/miserc.toml"
   ],
   "recipients": [],
-  "permissions": {}
+  "permissions": {
+    "home@private/.config/menu-bar-shelf/config.json": 384
+  }
 }

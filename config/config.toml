@@ -1,6 +1,7 @@
 [dotfiles]
-"~/.config/mise" = { mode = "track" }
 "~/.config/ghostty/config" = { mode = "track" }
+"~/.config/menu-bar-shelf/config.json" = { mode = "track", variants = [{ profile = "private" }] }
+"~/.config/mise" = { mode = "track" }
 "~/.config/remap/config.json" = { mode = "track" }
 
 [dotfiles."~/.config/rayvy/config.toml"]
