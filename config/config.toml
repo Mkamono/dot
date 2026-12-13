@@ -103,8 +103,8 @@ EOF
 '''
 
 [bootstrap.packages."macos-app:pulse"]
-version = "0.1.0"
+version = "0.1.2"
 url = "https://github.com/Mkamono/pulse/releases/download/v{{version}}/Pulse-{{version}}-arm64.zip"
-sha256 = "693cbc9a8dd53af50c3e9994650e10548d4d24ecaa3d3d79a482a6725b300310"
+sha256 = "f5839b478029be509ca885807dca3ec131c71428f431f810746e87e2cd5c1d16"
 artifact = "Pulse.app"
 os = "macos/arm64"
