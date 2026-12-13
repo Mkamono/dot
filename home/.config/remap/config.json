@@ -2,6 +2,7 @@
   "mouse": {
     "baseSpeed": 1536,
     "scrollSpeed": 32,
+    "reverseWheel": true,
     "tickHz": 60,
     "slowMinMultiplier": 0.04,
     "slowMaxMultiplier": 1.0,
