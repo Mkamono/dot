@@ -3,6 +3,7 @@
 [preferences]
 "tabs.bar.position" = 1 # left
 "tabs.bar.width" = 236
+"tabs.bar.expand_on_hover" = true
 "tabs.thumbnails" = false
 "tabs.show_synced_tabs_button" = false
 "tabs.show_trash_can" = false
