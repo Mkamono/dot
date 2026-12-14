@@ -70,6 +70,7 @@ MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/macos
 
 - [ ] システム設定の「プライバシーとセキュリティ」で Rayvy、remap、Menu Bar Shelf にアクセシビリティを許可する。Menu Bar Shelf にはアイコン取得用に画面収録も許可する。
 - [ ] Google 日本語入力を入力ソースに追加する。
+- [ ] 個人用では `mise -E private run vivaldi:bitwarden` でストアを開き、Bitwarden を追加する。本体と拡張機能の両方にログインし、本体で Touch ID を有効にする。拡張機能の「設定 → アカウントのセキュリティ」でデスクトップとのロック解除の同期を有効にし、連携を許可する。[公式手順](https://bitwarden.com/help/biometrics/)
 - [ ] Tailscale など利用するサービスにサインインする。Dock の Arrove Duo は `dev-vm` リポジトリの手順で作成する。
 - [ ] Git の名前とメールアドレス、Dock の固定アプリを端末ごとに設定する。対応機種では[充電上限を80%に設定する](https://support.apple.com/ja-jp/102338)。
 - [ ] このリポジトリへ設定変更を同期する場合は、書き込み権限のあるアカウントで以下を実行する。公開リポジトリの取得だけなら認証は不要。
@@ -143,3 +144,72 @@ yt-dlp --version
 | 同期された設定の変更を確認して適用 | `mise bootstrap --dry-run` で確認後、`mise bootstrap` |
 
 初回の `MISE_AUTO_ENV=1` は macOS 用の設定を読み込むために指定する。復元後は zsh の起動設定で有効になる。設定ファイルが同期されても、新しいアプリの導入などには `mise bootstrap` の実行が必要。
+
+## mise dot と Git の使い分け
+
+この Mac でどのファイルを編集すればよいかは、次のコマンドで確認する。
+
+```zsh
+mise config ls
+mise dot paths
+mise dot status
+```
+
+| 変更するもの | 編集先 | GitHub への反映 |
+| --- | --- | --- |
+| mise の設定、Vivaldi の設定や CSS | `~/.config/mise/` 内の追跡対象 | mise dot |
+| Rayvy、remap、Menu Bar Shelf などの設定 | `mise dot paths` に表示された実ファイル | mise dot。対象はプロファイルによって異なる |
+| README、AGENTS.md、docs/ | macos の Git 作業ツリー | 通常の Git 操作 |
+
+### 設定を変更して同期を確認する
+
+1. `mise dot status` の Repository で接続先が `Mkamono/macos`、ブランチが `main`、モードが `sync` か確認する。別の構成なら、その端末の設定に従う。
+2. `mise dot paths` で対象が `track` になっていることと、除外項目を確認する。例えば、このリポジトリの `config/vivaldi/config.toml` に対応する実ファイルは `~/.config/mise/vivaldi/config.toml`。**保存した内容は自動で公開され得る。** `private` は個人用プロファイルを表す。認証情報や非公開の URL は書き込まない。
+3. 実ファイルを編集する。自動監視が正常なら、mise が変更を履歴に記録し、`sync` モードではリモートへの送信と取り込みも行う。同じ変更を別の clone から重ねて push する必要はない。
+4. `mise dot status` の最新チェックポイントと Last published を確認する。公開の確認には [main の履歴](https://github.com/Mkamono/macos/commits/main/) で対象ファイルの差分を見る。Automatic capture に警告があれば、サービスの状態と表示された対処方法を確認する。競合時はローカルとリモートの差分を保存してから解消する。
+5. 同期先の Mac でも設定が届いたことを確認し、必要な適用処理を行う。例えば Vivaldi は ⌘Q で終了してから `mise -E private run vivaldi:apply` を実行し、再起動する。
+
+ドキュメントを同時に変更するときは、先に `git fetch origin` で自動同期分を確認する。作業ツリーがクリーンで早送り可能なら `git merge --ff-only origin/main` で取り込み、ドキュメントだけをステージする。
+
+詳しくは [mise の同期仕様](https://mise.jdx.dev/dotfiles/sync.html)を参照。
+
+## 自作アプリの更新
+
+アプリの設定だけを変える場合は[設定の同期](#mise-dot-と-git-の使い分け)で対応できる。アプリ本体を更新する場合は、次の表で対象の配布元とバージョンの指定先を確認する。
+
+| リリース | パッケージ名 | この Mac で編集するファイル |
+| --- | --- | --- |
+| [Rayvy](https://github.com/Mkamono/rayvy/releases) | `macos-app:rayvy` | `~/.config/mise/config.toml` |
+| [remap](https://github.com/Mkamono/remap/releases) | `macos-app:remap` | `~/.config/mise/config.toml` |
+| [Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf/releases) | `macos-app:menu-bar-shelf` | `~/.config/mise/config.macos.toml` |
+
+### 1. 配布版を用意する
+
+目的のバージョンが公開済みなら次へ進む。新しい版を公開するときは、各アプリのリポジトリでテスト済みのコミットに未使用の `vX.Y.Z` タグを付け、そのタグを push する。`.github/workflows/release.yml` が arm64 用 ZIP と `.sha256` を GitHub Releases に公開し、**アプリ側**の main にある `mise.example.toml` を更新する。ワークフローの成功と対象バージョンの成果物を確認する。
+
+### 2. macos で使う版を指定する
+
+対象リリースの ZIP と同名の `.sha256` ファイルを同じディレクトリにダウンロードする。そこで `shasum -a 256 -c ZIPファイル名.sha256` を実行し、対象 ZIP が `OK` になることを確認する。
+
+表の設定ファイルで対象の `[bootstrap.packages."macos-app:…"]` の `version`（先頭の v を除く）と `sha256` を一緒に変更する。アプリ側の `mise.example.toml` を参照する場合は、目的の版と一致するか確認する。既存の URL テンプレート、artifact、LaunchAgent は配布仕様が変わらない限り維持する。[同期状況も確認する](#設定を変更して同期を確認する)。
+
+### 3. 対象のアプリだけを適用する
+
+Rayvy の例。他のアプリでは表のパッケージ名に置き換える。
+
+```zsh
+mise bootstrap packages apply --dry-run macos-app:rayvy
+mise bootstrap packages apply macos-app:rayvy
+```
+
+起動中の旧版が残っている場合は、作業を保存してから対象のアプリを再起動する。例えば登録済みの Rayvy の LaunchAgent は `launchctl kickstart -k "gui/$(id -u)/dev.mise.rayvy"` で再起動できる。別の Mac にも新しい版を入れる場合は、同期後にその端末で適用する。
+
+### 4. 動作を確認する
+
+インストール先のアプリのバージョンを確認し、再度 dry-run して対象に未適用の変更がないことを確認する。
+
+- Rayvy は Command+Shift+V で履歴が開き、Option+矢印でウインドウが移動する。
+- remap は設定済みのキー変換が効く。
+- Menu Bar Shelf はアイコンを折りたたみ、別バーに表示できる。
+
+更新後に操作が効かない場合は、[復元後の手動設定](#復元後の手動設定)でアクセシビリティと画面収録の許可を確認する。旧版に戻す場合は、以前の `version` と `sha256` をセットで復元し、同じ手順で適用・確認する。
