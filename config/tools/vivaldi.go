@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/url"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,15 +15,20 @@ import (
 
 type object = map[string]any
 type workspace struct {
-	ID       int64    `toml:"id"`
-	Name     string   `toml:"name"`
-	Emoji    string   `toml:"emoji"`
-	Prefixes []string `toml:"prefixes"`
+	ID    int64  `toml:"id"`
+	Name  string `toml:"name"`
+	Emoji string `toml:"emoji"`
+}
+type route struct {
+	WorkspaceID int64  `toml:"workspace_id"`
+	Type        string `toml:"type"`
+	Expression  string `toml:"expression"`
 }
 type preferences struct {
 	Preferences object              `toml:"preferences"`
 	Shortcuts   map[string][]string `toml:"shortcuts"`
 	Workspaces  []workspace         `toml:"workspace"`
+	Routes      []route             `toml:"route,omitempty"`
 }
 
 func readProfile(path string) ([]byte, error) {
@@ -126,7 +131,37 @@ func merge(data object, spec preferences, css string) error {
 				return err
 			}
 		}
-		target[parts[len(parts)-1]] = value
+		leaf := parts[len(parts)-1]
+		// A snapshot omits local images, URLs and unsupported theme fields.
+		// Preserve them when restoring over a profile with existing themes.
+		if key == "themes.user" && target[leaf] != nil {
+			incoming, ok := value.([]any)
+			current, valid := target[leaf].([]any)
+			if !ok || !valid {
+				return errors.New("invalid user themes")
+			}
+			byID := map[string]object{}
+			for _, item := range current {
+				theme, _ := item.(object)
+				if id, ok := theme["id"].(string); ok {
+					byID[id] = theme
+				}
+			}
+			for _, item := range incoming {
+				theme, _ := item.(object)
+				id, ok := theme["id"].(string)
+				if !ok {
+					return errors.New("invalid theme id")
+				}
+				if existing := byID[id]; existing != nil {
+					maps.Copy(existing, theme)
+				} else {
+					current = append(current, theme)
+				}
+			}
+			value = current
+		}
+		target[leaf] = value
 	}
 	appearance, err := child(v, "appearance")
 	if err != nil {
@@ -140,7 +175,7 @@ func merge(data object, spec preferences, css string) error {
 	return workspaces(ws, spec)
 }
 
-func defaultActions() ([]any, error) {
+func definitions() (object, error) {
 	paths, err := filepath.Glob("/Applications/Vivaldi.app/Contents/Frameworks/*/Versions/Current/Resources/vivaldi/prefs_definitions.json")
 	if err != nil || len(paths) == 0 {
 		return nil, errors.New("Vivaldi shortcut defaults not found")
@@ -149,18 +184,16 @@ func defaultActions() ([]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	var schema struct {
-		Vivaldi struct {
-			Actions struct {
-				Defaults []any `json:"default_mac"`
-			}
-		}
-	}
+	var schema struct{ Vivaldi object }
 	if err := json.Unmarshal(raw, &schema); err != nil {
 		return nil, err
 	}
+	return schema.Vivaldi, nil
+}
 
-	actions := schema.Vivaldi.Actions.Defaults
+func defaultActions(schema object) ([]any, error) {
+	d, _ := schema["actions"].(object)
+	actions, _ := d["default_mac"].([]any)
 	if len(actions) == 0 {
 		return nil, errors.New("missing default_mac")
 	}
@@ -199,8 +232,11 @@ func shortcuts(v object, bindings map[string][]string) error {
 		return errors.New("invalid Vivaldi actions")
 	}
 	if len(actions) == 0 {
-		var err error
-		actions, err = defaultActions()
+		schema, err := definitions()
+		if err != nil {
+			return err
+		}
+		actions, err = defaultActions(schema)
 		if err != nil {
 			return err
 		}
@@ -242,7 +278,13 @@ func shortcuts(v object, bindings map[string][]string) error {
 	return nil
 }
 
-func routeID(prefix string) string { return uuid.NewSHA1(uuid.NameSpaceURL, []byte(prefix)).String() }
+func (r route) id() string {
+	key := r.Expression
+	if r.Type != "STARTSWITH" {
+		key = r.Type + "\x00" + key
+	}
+	return uuid.NewSHA1(uuid.NameSpaceURL, []byte(key)).String()
+}
 
 func workspaces(ws object, spec preferences) error {
 	list, routes := []any{}, []any{}
@@ -271,20 +313,19 @@ func workspaces(ws object, spec preferences) error {
 		}
 		space["id"], space["name"], space["emoji"] = entry.ID, entry.Name, entry.Emoji
 		list = append(list, space)
-		for _, prefix := range entry.Prefixes {
-			u, err := url.Parse(prefix)
-			if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || !strings.HasPrefix(u.Path, "/") {
-				return fmt.Errorf("invalid HTTPS prefix %q", prefix)
-			}
-			for _, prev := range routes {
-				if strings.HasPrefix(prefix, prev.(object)["expression"].(string)) {
-					return fmt.Errorf("overlapping route %q", prefix)
-				}
-			}
-			routes = append(routes, object{"id": routeID(prefix), "type": "STARTSWITH", "expression": prefix, "workspaceId": entry.ID})
-		}
 	}
-	// Preserve user-created spaces and routes. Only replace our UUIDv5 rules.
+	seen := map[string]bool{}
+	for _, r := range spec.Routes {
+		if !r.safe() || (!managed[fmt.Sprint(r.WorkspaceID)] && r.WorkspaceID != 0) {
+			return errors.New("invalid workspace route")
+		}
+		if seen[r.id()] {
+			continue
+		}
+		seen[r.id()] = true
+		routes = append(routes, object{"id": r.id(), "type": r.Type, "expression": r.Expression, "workspaceId": r.WorkspaceID})
+	}
+	// Keep unrelated manual spaces and rules on an existing Mac.
 	for _, space := range spaces {
 		if !managed[fmt.Sprint(space.(object)["id"])] {
 			list = append(list, space)
@@ -299,8 +340,10 @@ func workspaces(ws object, spec preferences) error {
 		if !ok {
 			return errors.New("invalid workspace rule")
 		}
-		prefix, _ := rule["expression"].(string)
-		if rule["id"] != routeID(prefix) {
+		expression, _ := rule["expression"].(string)
+		kind, _ := rule["type"].(string)
+		id := (route{Type: kind, Expression: expression}).id()
+		if !seen[id] && rule["id"] != id {
 			routes = append(routes, rule)
 		}
 	}

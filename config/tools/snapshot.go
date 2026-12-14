@@ -13,17 +13,9 @@ import (
 	"github.com/pelletier/go-toml/v2"
 )
 
-// Only these scalar settings may leave the profile.
-var settingsKeys = strings.Fields(`
-tabs.bar.position tabs.bar.width tabs.bar.expand_on_hover
-biscuit.auto_hide_close_delay tabs.thumbnails tabs.show_synced_tabs_button tabs.show_trash_can
-panels.position panels.show_toggle panels.window_defaults.barVisible status_bar.display
-workspaces.enabled workspaces.button.show_name workspaces.button.mouse_wheel_enabled
-keyboard.shortcuts.enable theme.schedule.enabled theme.schedule.o_s.light theme.schedule.o_s.dark`)
-
-var themeID = regexp.MustCompile(`^Vivaldi[A-Za-z0-9_-]{0,40}$`)
+var themeID = regexp.MustCompile(`^(?:Vivaldi[A-Za-z0-9_-]{0,40}|[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})$`)
 var commandID = regexp.MustCompile(`^COMMAND_[A-Z0-9_]{1,96}$`)
-var shortcutKey = regexp.MustCompile(`^(?:(?:alt|ctrl|meta|shift)\+)*(?:[[:graph:]]|f[0-9]{1,2}|space|enter|tab|backspace|delete|insert|home|end|pageup|pagedown|up|down|left|right|esc|escape|num[0-9])$`)
+var shortcutKey = regexp.MustCompile(`^(?:(?:alt|ctrl|meta|shift)\+)*(?:[[:graph:]]|f[0-9]{1,2}|space|enter|tab|backspace|delete|insert|home|end|pageup|pagedown|up|down|left|right|esc|escape|del|ins|numpad(?:[0-9]|add|subtract|multiply|divide|decimal)|num[0-9]|comma|period|plus|minus|[[:alpha:]])$`)
 
 func snapshot(root, base string) error {
 	path := filepath.Join(root, "Default/Preferences")
@@ -36,15 +28,15 @@ func snapshot(root, base string) error {
 	if err != nil {
 		return err
 	}
-	var public preferences
-	if err := readTOML(filepath.Join(base, "public.toml"), &public); err != nil {
-		return err
-	}
-	defaults, err := defaultActions()
+	schema, err := definitions()
 	if err != nil {
 		return err
 	}
-	spec, err := extract(raw, public, defaults[0].(object))
+	defaults, err := defaultActions(schema)
+	if err != nil {
+		return err
+	}
+	spec, err := extract(raw, schema, defaults[0].(object))
 	if err != nil {
 		return err
 	}
@@ -75,7 +67,7 @@ func snapshot(root, base string) error {
 	})
 }
 
-func extract(raw []byte, public preferences, defaults object) (preferences, error) {
+func extract(raw []byte, schema, defaults object) (preferences, error) {
 	var profile struct{ Vivaldi object }
 	var out preferences
 	invalid := errors.New("incomplete Vivaldi profile, keeping previous snapshot")
@@ -86,29 +78,10 @@ func extract(raw []byte, public preferences, defaults object) (preferences, erro
 	}
 	v := profile.Vivaldi
 	out.Preferences = object{}
-	for _, key := range settingsKeys {
-		var value any = v
-		for _, part := range strings.Split(key, ".") {
-			m, _ := value.(object)
-			value = m[part]
-		}
-		switch x := value.(type) {
-		case bool:
-			out.Preferences[key] = x
-		case json.Number:
-			n, err := x.Int64()
-			if err != nil {
-				return out, invalid
-			}
-			out.Preferences[key] = n
-		case string:
-			if strings.HasPrefix(key, "theme.schedule.o_s.") && themeID.MatchString(x) {
-				out.Preferences[key] = x
-			}
-		case nil: // Absent settings inherit browser defaults on a new Mac.
-		default:
-			return out, invalid
-		}
+	for _, category := range strings.Fields("appearance theme themes tabs panels address_bar status_bar workspaces keyboard biscuit") {
+		values, _ := v[category].(object)
+		def, _ := schema[category].(object)
+		captureSettings(out.Preferences, category, values, def)
 	}
 	actions, ok := v["actions"].([]any)
 	if (!ok && v["actions"] != nil) || len(out.Preferences) == 0 {
@@ -155,7 +128,7 @@ func extract(raw []byte, public preferences, defaults object) (preferences, erro
 	}
 	ws, _ := v["workspaces"].(object)
 	spaces, ok := ws["list"].([]any)
-	if !ok {
+	if ws == nil || (!ok && ws["list"] != nil) {
 		return out, invalid
 	}
 	rules, ok := ws["link_routes"].([]any)
@@ -169,21 +142,28 @@ func extract(raw []byte, public preferences, defaults object) (preferences, erro
 		if err != nil {
 			return out, invalid
 		}
-		for _, allowed := range public.Workspaces {
-			if n != allowed.ID {
-				continue
-			}
-			// Keep private renames local. Only emit values from the public catalog.
-			entry := allowed
-			entry.Prefixes = []string{}
-			for _, r := range rules {
-				rule, _ := r.(object)
-				prefix, _ := rule["expression"].(string)
-				if rule["workspaceId"] == id && rule["type"] == "STARTSWITH" && slices.Contains(allowed.Prefixes, prefix) {
-					entry.Prefixes = append(entry.Prefixes, prefix)
-				}
-			}
-			out.Workspaces = append(out.Workspaces, entry)
+		name, _ := space["name"].(string)
+		emoji, _ := space["emoji"].(string)
+		if !safeLabel(name) {
+			name = "Workspace"
+		}
+		if !safeLabel(emoji) {
+			emoji = ""
+		}
+		out.Workspaces = append(out.Workspaces, workspace{ID: n, Name: name, Emoji: emoji})
+	}
+	for _, item := range rules {
+		rule, _ := item.(object)
+		id, _ := rule["workspaceId"].(json.Number)
+		n, err := id.Int64()
+		if err != nil {
+			continue
+		}
+		kind, _ := rule["type"].(string)
+		expr, _ := rule["expression"].(string)
+		r := route{WorkspaceID: n, Type: kind, Expression: expr}
+		if r.safe() && (n == 0 || slices.ContainsFunc(out.Workspaces, func(w workspace) bool { return w.ID == n })) {
+			out.Routes = append(out.Routes, r)
 		}
 	}
 	return out, nil

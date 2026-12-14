@@ -2,9 +2,11 @@
 [preferences]
 'biscuit.auto_hide_close_delay' = 150
 'keyboard.shortcuts.enable' = true
+'keyboard.tab_to_all' = 0
 'panels.position' = 1
 'panels.show_toggle' = false
 'panels.window_defaults.barVisible' = false
+'panels.window_defaults.width' = 0
 'status_bar.display' = 2
 'tabs.bar.expand_on_hover' = true
 'tabs.bar.position' = 1
@@ -29,10 +31,48 @@ COMMAND_WORKSPACE_SWITCH_3 = ['ctrl+shift+3', 'ctrl+3']
 id = 913001
 name = '仕事'
 emoji = '💼'
-prefixes = ['https://app.clickup.com/', 'https://app.slack.com/', 'https://meet.google.com/', 'https://workspace.google.com/products/meet/']
 
 [[workspace]]
 id = 913002
 name = '開発'
 emoji = '🛠️'
-prefixes = ['https://github.com/', 'https://gitlab.com/', 'https://console.cloud.google.com/', 'https://developer.mozilla.org/']
+
+[[route]]
+workspace_id = 913001
+type = 'STARTSWITH'
+expression = 'https://app.clickup.com/'
+
+[[route]]
+workspace_id = 913001
+type = 'STARTSWITH'
+expression = 'https://app.slack.com/'
+
+[[route]]
+workspace_id = 913001
+type = 'STARTSWITH'
+expression = 'https://meet.google.com/'
+
+[[route]]
+workspace_id = 913001
+type = 'STARTSWITH'
+expression = 'https://workspace.google.com/products/meet/'
+
+[[route]]
+workspace_id = 913002
+type = 'STARTSWITH'
+expression = 'https://github.com/'
+
+[[route]]
+workspace_id = 913002
+type = 'STARTSWITH'
+expression = 'https://gitlab.com/'
+
+[[route]]
+workspace_id = 913002
+type = 'STARTSWITH'
+expression = 'https://console.cloud.google.com/'
+
+[[route]]
+workspace_id = 913002
+type = 'STARTSWITH'
+expression = 'https://developer.mozilla.org/'
