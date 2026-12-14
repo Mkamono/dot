@@ -1,63 +1,133 @@
-## macOSのセットアップ
+# Macの復元
 
-Apple SiliconのMacで、[miseの公式バイナリ](https://mise.jdx.dev/installing-mise.html)を `~/.local/bin/mise` に導入する。Gitが使えない場合は `~/.local/bin/mise bootstrap macos command-line-tools apply` でコマンドラインツールを導入する。
-リポジトリの取得に認証が必要な場合は、先に `~/.local/bin/mise x gh@latest -- gh auth login` と `~/.local/bin/mise x gh@latest -- gh auth setup-git` を実行する。
+Apple Silicon・macOS 27以降の新しいMacを対象とする。標準のターミナル（zsh）で、**[個人用](#個人用macの復元)か[仕事用](#仕事用macの復元)のどちらか一方**を実行し、[手動設定](#復元後の手動設定)へ進む。
 
-次のプレビューでは、`MISE_AUTO_ENV=1` を指定してmacOS用の設定を初回から読み込む。以降の対話シェルはzshの起動設定で有効になる。
+最初のブロックで [mise](https://mise.jdx.dev/installing-mise.html)、Xcode Command Line Tools、[Homebrew](https://brew.sh/ja/) を準備する。`--dry-run` は最後の復元コマンドだけに適用される。管理者パスワードを求められる場合がある。
 
-```sh
+既存のMacから移行する場合は、先に[移行時の注意](#移行時の注意)を確認する。
+
+## 個人用Macの復元
+
+共通構成に Bitwarden、Brave、Discord、Google Drive、Spotify、Zen、IK Product Manager を追加する。
+
+**1. ターミナルで準備とプレビューを実行する。** インストーラの指示に従い、準備に失敗した場合は先にそのエラーを解消する。
+
+```zsh
+cd ~
+curl -fsSL https://mise.run | sh
+~/.local/bin/mise bootstrap macos command-line-tools apply
+if [[ ! -x /opt/homebrew/bin/brew ]]; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
+MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/macos --dry-run
+```
+
+**2. 導入予定を確認して適用する。** 完了後はMacに再ログインし、新しいターミナルを開く。
+
+```zsh
+MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/macos --save-env
+```
+
+個人用では `--save-env` で `private` の選択を保存する。再ログイン後もこの構成で同期される。[手動設定へ進む](#復元後の手動設定)。
+
+## 仕事用Macの復元
+
+共通構成だけを導入する。個人用のアプリは追加しない。
+
+**1. ターミナルで準備とプレビューを実行する。** インストーラの指示に従い、準備に失敗した場合は先にそのエラーを解消する。
+
+```zsh
+cd ~
+curl -fsSL https://mise.run | sh
+~/.local/bin/mise bootstrap macos command-line-tools apply
+if [[ ! -x /opt/homebrew/bin/brew ]]; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
 MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/macos --dry-run
 ```
 
-出力を確認して `--dry-run` を外す。個人用アプリも入れる場合は、プレビューと適用の両方で `mise` の直後に `-E private` を付ける。個人用の構成を適用するときは `--save-env` も付け、再ログイン後の設定同期でも `private` が選ばれるようにする。セットアップ後は新しいターミナルを開く。
+**2. 導入予定を確認して適用する。** 完了後はMacに再ログインし、新しいターミナルを開く。
 
-macOSではmiseでPython 3.14とyt-dlpを導入する。プロジェクトごとのPython・Goは各 `mise.toml` で指定する。Gitの設定は各Macで管理する。
+```zsh
+MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/macos
+```
 
-入力、外観、Finder、デスクトップの項目非表示、Dockの表示設定、電源設定はbootstrapで適用する。Dockの固定アプリは端末ごとに選ぶ。設定によっては再ログイン後に反映される。
+## 復元後の手動設定
 
-### 初回に行うこと
+- [ ] システム設定の「プライバシーとセキュリティ」で Rayvy、remap、Menu Bar Shelf にアクセシビリティを許可する。Menu Bar Shelf にはアイコン取得用に画面収録も許可する。
+- [ ] Google 日本語入力を入力ソースに追加する。
+- [ ] Tailscale など利用するサービスにサインインする。Dock の Arrove Duo は `dev-vm` リポジトリの手順で作成する。
+- [ ] Git の名前とメールアドレス、Dock の固定アプリを端末ごとに設定する。対応機種では[充電上限を80%に設定する](https://support.apple.com/ja-jp/102338)。
+- [ ] このリポジトリへ設定変更を同期する場合は、書き込み権限のあるアカウントで以下を実行する。公開リポジトリの取得だけなら認証は不要。
 
-- システム設定の「バッテリー」から、標準の充電上限を80%に設定する。 [Appleの手順](https://support.apple.com/ja-jp/102338)
-- Google日本語入力を入力ソースに追加する。Rayvy、remap、Menu Bar Shelf にアクセシビリティを許可する。Menu Bar Shelf にはアイコン取得用に画面収録も許可する。
-- Tailscaleにサインインする。DockのArrove Duoは `dev-vm` リポジトリの手順で作る。
-- Mac App Storeにサインインして `mise run install:app-store` を実行する。購入済みのLINEとPrime Videoを導入する。
-- `mise run install:melissa` でMelissaの公式パッケージを導入する。インストーラの実行には管理者権限が必要。
+```zsh
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git --hostname github.com
+```
 
-### Menu Bar Shelf
+**このリポジトリは公開されている。** `private` は構成の名前で、同期したファイルは公開される。認証情報や非公開の設定は追跡対象に含めない。
+
+### 必要なアプリだけ追加する
+
+- [ ] LINE と Prime Video は Mac App Store にサインインしてから `mise run install:app-store` で導入する。
+- [ ] Melissa は `mise run install:melissa` で公式パッケージを導入する。管理者権限が必要。
+- [ ] 曲や音源の復元と製品の認証は[音楽制作ツール](#音楽制作ツール)を参照する。
+
+## 復元結果の確認
+
+新しいターミナルで実行する。途中で失敗した場合は、その項目の出力を確認する。
+
+```zsh
+cd ~
+command -v mise
+mise config ls
+mise bootstrap status --missing
+mise bootstrap settings status --missing
+mise dot status
+node --version
+python --version
+gcloud --version
+yt-dlp --version
+```
+
+- `mise` は `~/.local/bin/mise` を指し、`config.macos.toml` が読み込まれる。個人用では `config.private.toml` も表示される。
+- 2つの `--missing` で未適用項目を確認する。電源設定は後者で確認する。`mise dot status` では同期の競合やエラーがないことを確認する。
+- Node.js は LTS、Python は 3.14 系で、gcloud と yt-dlp もバージョンが表示される。
+- Rayvy の `Option+B` で個人用は Zen、仕事用は Aside が開く。`Command+Shift+V` でクリップボード履歴、`Option+↑/←/→/↓` でウインドウ配置を確認する。
+- remap のキー変換、Menu Bar Shelf の折りたたみ、Finder の並べ替えを確認する。Arrove Duo を使う場合は Tailscale 経由の接続も試す。
+
+---
+
+## 移行時の注意
+
+- 既存の設定と履歴をバックアップする。復元先に内容の異なるファイルがあると復元が止まるので、差分を確認してから進める。アプリを手動で移行済みの場合も、mise の管理外と判定されて導入が止まることがある。
+- 旧構成から移る場合だけ、`~/.config/mise.toml` の `XDG_CONFIG_HOME` 指定と `~/.zprofile` の Homebrew 版 mise 起動設定を確認し、不要になった指定を外す。
+- 旧 `com.local.remap` を使っている場合は新しい LaunchAgent に切り替える。従来のアプリや補助プロセスは動作確認後に1件ずつ削除する。
+
+## Menu Bar Shelf
 
 [Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf) は Apple Silicon の macOS 27 以降でログイン時に起動する。アイコンの右クリックから「表示するアプリを設定…」で表示先を変更できる。
 
 `private` の Mac 間で `~/.config/menu-bar-shelf/config.json` を mise の履歴経由で同期する。同期するのは別バーに置くアプリのバンドル ID のみ。リポジトリは公開されているため ID は外部からも見える。権限は Mac ごとに設定する。対象アプリの起動後に反映されない場合は「同期した設定を再適用」を選ぶ。
 
-### 音楽制作ツール
+## 音楽制作ツール
 
 - Studio One 6はライセンスに対応する公式DMGから導入して認証する。既存の曲と音源は `~/Documents/Studio One` の `Songs` と `Sound Sets` から復元する。 [公式の導入手順](https://support.presonus.com/hc/en-us/articles/8847848511117-Studio-One-6-Installing-Studio-One-from-DMG-on-macOS)
 - Melodyne 5はCelemonyアカウントからインストーラを取得し、本体とプラグインを導入して認証する。 [公式の導入手順](https://helpcenter.celemony.com/M5/doc/melodyneEssential5/en/M5tour_InstallationActivation?env=live)
 - `private` のbootstrapは、公式インストーラからIK Product Managerを導入し、指定版より古い場合は更新する。アプリにサインインし、AmpliTube 5とTONEXを導入・認証する。 [IK Product Manager](https://ikmultimedia.com/pages/ik-product-manager)
 - MPD218 EditorはMPD218を登録済みのinMusicアカウントからダウンロードする。 [Akaiの案内](https://support.akaipro.com/en/support/solutions/articles/69000801286-akai-pro-mpd218-frequently-asked-questions)
 
-### 移行前の検証
+## 設定を変更するとき
 
-まずTartのクリーンなmacOSでセットアップを試す。ローカルの検証用リポジトリを使う場合は `--adopt` の対象にそのパスを渡す。本番と同じ同期先を使う前に、書き込み可能な検証用リポジトリで履歴の自動同期を確認する。
+入力、外観、Finder、デスクトップ項目の表示、Dock、電源設定は bootstrap で管理する。プロジェクト固有の Python や Go は各プロジェクトの `mise.toml` に指定する。
 
-1. 共通設定を適用して再ログインする。zsh、mise本体、Node.jsのLTS、gcloud、Python 3.14、yt-dlp の実行と、`private` を選んだ場合の導入対象を確認する。
-2. Rayvyの `Option+B` で共通構成ではAside、`private` ではZenを開く。`Command+Shift+V` でクリップボード履歴を開く。Rayvyで `Option+↑`（全体）、`Option+←`（左）、`Option+→`（右）、`Option+↓`（下）のウインドウ配置を確認する。remapのキー変換とFinderの並べ替えも確認する。
-3. Tailscale経由のArrove Duoは実機でも確認する。
-4. 実機への移行前に現行設定と履歴を保存する。旧 `~/.config/mise.toml` の `XDG_CONFIG_HOME` 指定と、`~/.zprofile` のHomebrew版mise起動設定を退役させ、`mise config ls` と `command -v mise` で参照先を確かめる。
-5. remapは旧 `com.local.remap` と新しいLaunchAgentの起動を切り替える。動作確認が済んだものから、従来のアプリや補助プロセスを1件ずつアンインストールする。
+| 操作 | コマンド |
+| --- | --- |
+| 読み込み中の設定を確認 | `mise config ls` |
+| ツールを追加 | `mise use --path <設定ファイル> <ツール>@latest` |
+| Homebrew Cask を追加 | `mise bootstrap packages use --path <設定ファイル> brew-cask:<パッケージ名>` |
+| 同期された設定の変更を確認して適用 | `mise bootstrap --dry-run` で確認後、`mise bootstrap` |
 
-## setting
-
-mise cfg
-
-## path specific use
-
-mise use --path {config_path} xxx@latest
-
-## bootstrap
-
-mise bootstrap
-
-## brew-cast
-
-mise bootstrap packages use --path {config_path} brew-cask:package
+初回の `MISE_AUTO_ENV=1` は macOS 用の設定を読み込むために指定する。復元後は zsh の起動設定で有効になる。設定ファイルが同期されても、新しいアプリの導入などには `mise bootstrap` の実行が必要。
