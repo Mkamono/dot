@@ -26,6 +26,8 @@ func dispatch(args []string) error {
 		return errors.New("expected a task")
 	}
 	switch args[0] {
+	case "snapshot":
+		return snapshot(filepath.Join(home, "Library/Application Support/Vivaldi"), filepath.Join(config, "vivaldi"))
 	case "vivaldi":
 		return applyVivaldi(filepath.Join(home, "Library/Application Support/Vivaldi"), filepath.Join(config, "vivaldi"))
 	case "sign":

@@ -8,21 +8,22 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"github.com/google/uuid"
 )
 
 type object = map[string]any
+type workspace struct {
+	ID       int64    `toml:"id"`
+	Name     string   `toml:"name"`
+	Emoji    string   `toml:"emoji"`
+	Prefixes []string `toml:"prefixes"`
+}
 type preferences struct {
-	Preferences object
-	Shortcuts   map[string]string `toml:"shortcuts"`
-	Workspaces  []struct {
-		ID          int64
-		Name, Emoji string
-		Prefixes    []string
-	} `toml:"workspace"`
+	Preferences object              `toml:"preferences"`
+	Shortcuts   map[string][]string `toml:"shortcuts"`
+	Workspaces  []workspace         `toml:"workspace"`
 }
 
 func readProfile(path string) ([]byte, error) {
@@ -139,34 +140,69 @@ func merge(data object, spec preferences, css string) error {
 	return workspaces(ws, spec)
 }
 
-func shortcuts(v object, bindings map[string]string) error {
+func defaultActions() ([]any, error) {
+	paths, err := filepath.Glob("/Applications/Vivaldi.app/Contents/Frameworks/*/Versions/Current/Resources/vivaldi/prefs_definitions.json")
+	if err != nil || len(paths) == 0 {
+		return nil, errors.New("Vivaldi shortcut defaults not found")
+	}
+	raw, err := os.ReadFile(paths[0])
+	if err != nil {
+		return nil, err
+	}
+	var schema struct {
+		Vivaldi struct {
+			Actions struct {
+				Defaults []any `json:"default_mac"`
+			}
+		}
+	}
+	if err := json.Unmarshal(raw, &schema); err != nil {
+		return nil, err
+	}
+
+	actions := schema.Vivaldi.Actions.Defaults
+	if len(actions) == 0 {
+		return nil, errors.New("missing default_mac")
+	}
+	if _, ok := actions[0].(object); !ok {
+		return nil, errors.New("invalid default_mac")
+	}
+	return actions, nil
+}
+
+func keysFor(value any) ([]string, error) {
+	cmd, ok := value.(object)
+	if !ok {
+		return nil, errors.New("invalid Vivaldi command")
+	}
+	keys, ok := cmd["shortcuts"].([]any)
+	if !ok && cmd["shortcuts"] != nil {
+		return nil, errors.New("invalid shortcuts")
+	}
+	result := []string{}
+	for _, k := range keys {
+		key, ok := k.(string)
+		if !ok {
+			return nil, errors.New("invalid shortcut")
+		}
+		result = append(result, key)
+	}
+	return result, nil
+}
+
+func shortcuts(v object, bindings map[string][]string) error {
+	if len(bindings) == 0 {
+		return nil
+	}
 	actions, ok := v["actions"].([]any)
 	if !ok && v["actions"] != nil {
 		return errors.New("invalid Vivaldi actions")
 	}
 	if len(actions) == 0 {
-		// Vivaldi requires the full platform command map on first customization.
-		paths, err := filepath.Glob("/Applications/Vivaldi.app/Contents/Frameworks/*/Versions/Current/Resources/vivaldi/prefs_definitions.json")
-		if err != nil || len(paths) == 0 {
-			return errors.New("Vivaldi shortcut defaults not found")
-		}
-		raw, err := os.ReadFile(paths[0])
+		var err error
+		actions, err = defaultActions()
 		if err != nil {
 			return err
-		}
-		var schema struct {
-			Vivaldi struct {
-				Actions struct {
-					Defaults []any `json:"default_mac"`
-				}
-			}
-		}
-		if err := json.Unmarshal(raw, &schema); err != nil {
-			return err
-		}
-		actions = schema.Vivaldi.Actions.Defaults
-		if len(actions) == 0 {
-			return errors.New("missing default_mac")
 		}
 		v["actions"] = actions
 	}
@@ -174,32 +210,34 @@ func shortcuts(v object, bindings map[string]string) error {
 	if !ok {
 		return errors.New("invalid command map")
 	}
-	for name, key := range bindings {
-		// Copy Page Address has no entry until its first shortcut is assigned.
-		if _, exists := commands[name]; !exists && name == "COMMAND_PAGE_COPY_URL" {
-			commands[name] = object{}
+	// Check the final assignments so key swaps and removals work together.
+	owners := map[string]string{}
+	for name, value := range commands {
+		if _, changed := bindings[name]; changed {
+			continue
 		}
-		target, ok := commands[name].(object)
-		if !ok {
-			return fmt.Errorf("missing %s", name)
+		keys, err := keysFor(value)
+		if err != nil {
+			return err
 		}
-		for other, value := range commands {
-			cmd, ok := value.(object)
-			if !ok {
-				return fmt.Errorf("invalid command %s", other)
-			}
-			keys, ok := cmd["shortcuts"].([]any)
-			if !ok && cmd["shortcuts"] != nil {
-				return fmt.Errorf("invalid shortcuts for %s", other)
-			}
-			if other != name && slices.Contains(keys, any(key)) {
+		for _, key := range keys {
+			owners[key] = name
+		}
+	}
+	for name, keys := range bindings {
+		target, err := child(commands, name)
+		if err != nil {
+			return err
+		}
+		out := []any{}
+		for _, key := range keys {
+			if other, used := owners[key]; used {
 				return fmt.Errorf("%s is already assigned to %s", key, other)
 			}
+			owners[key] = name
+			out = append(out, key)
 		}
-		keys, _ := target["shortcuts"].([]any)
-		if !slices.Contains(keys, any(key)) {
-			target["shortcuts"] = append(keys, key)
-		}
+		target["shortcuts"] = out
 	}
 	return nil
 }

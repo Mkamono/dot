@@ -12,11 +12,10 @@
 final = '''
 if [ "$(/usr/bin/uname -s)" = Darwin ]; then
     "$HOME/.local/bin/mise" -E private run install:ik-product-manager || exit 1
-    if [ -L "$HOME/Library/Application Support/Vivaldi/SingletonLock" ]; then
-        echo 'Vivaldi を終了後に mise -E private run vivaldi:apply を実行してください。'
-    else
+    if [ ! -e "$HOME/Library/Application Support/Vivaldi/Default/Preferences" ]; then
         "$HOME/.local/bin/mise" -E private run vivaldi:apply || exit 1
     fi
+    "$HOME/.local/bin/mise" -E private run vivaldi:install-snapshot || exit 1
 fi
 '''
 
@@ -69,9 +68,31 @@ test -d "$app"
 '''
 
 [tasks."vivaldi:apply"]
-description = "Vivaldi の外観とワークスペースの URL ルールを適用（要終了）"
+description = "保存した Vivaldi 設定を復元（要終了）"
 run = 'go -C "$HOME/.config/mise/tools" run . vivaldi'
 
 [tasks."vivaldi:bitwarden"]
 description = "Vivaldi で Bitwarden の公式ストアページを開く"
 run = 'open -a Vivaldi "https://chromewebstore.google.com/detail/nngceckbapebfimnlniiiahkandclblb"'
+
+[tasks."vivaldi:snapshot"]
+description = "Vivaldi の公開可能な設定を保存"
+run = 'go -C "$HOME/.config/mise/tools" run . snapshot'
+
+[tasks."vivaldi:install-snapshot"]
+description = "Vivaldi の設定を5分ごとに保存する LaunchAgent を登録"
+run = '''
+set -eu
+label=local.vivaldi.snapshot
+domain="gui/$(id -u)"
+src="$HOME/.config/mise/vivaldi/$label.plist"
+dest="$HOME/Library/LaunchAgents/$label.plist"
+plutil -lint "$src"
+mkdir -p "$HOME/Library/LaunchAgents"
+if launchctl print "$domain/$label" >/dev/null 2>&1; then
+    if cmp -s "$src" "$dest"; then exit 0; fi
+    launchctl bootout "$domain/$label"
+fi
+install -m 644 "$src" "$dest"
+launchctl bootstrap "$domain" "$dest"
+'''

@@ -10,8 +10,18 @@ import (
 
 func TestProfile(t *testing.T) {
 	root := t.TempDir()
-	base, err := filepath.Abs("../vivaldi")
-	if err != nil {
+	base := t.TempDir()
+	const fixture = `
+[shortcuts]
+COMMAND_PAGE_COPY_URL=["shift+meta+c"]
+COMMAND_WORKSPACE_SWITCH_1=["ctrl+1"]
+COMMAND_WORKSPACE_SWITCH_2=["ctrl+2"]
+COMMAND_WORKSPACE_SWITCH_3=["ctrl+3"]
+[[workspace]]
+id=913001
+name="Example"
+`
+	if err := os.WriteFile(filepath.Join(base, "config.toml"), []byte(fixture), 0600); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(root, "Default/Preferences")
@@ -49,7 +59,7 @@ func TestProfile(t *testing.T) {
 func TestConflict(t *testing.T) {
 	v := object{}
 	json.Unmarshal([]byte(`{"actions":[{"COMMAND_WORKSPACE_SWITCH_1":{},"OTHER":{"shortcuts":["ctrl+1"]}}]}`), &v)
-	if err := shortcuts(v, map[string]string{"COMMAND_WORKSPACE_SWITCH_1": "ctrl+1"}); err == nil {
+	if err := shortcuts(v, map[string][]string{"COMMAND_WORKSPACE_SWITCH_1": {"ctrl+1"}}); err == nil {
 		t.Fatal("shortcut collision")
 	}
 }
@@ -82,5 +92,69 @@ func TestSwapGuard(t *testing.T) {
 	data, err := os.ReadFile(path)
 	if err != nil || string(data) != "original" {
 		t.Fatal("overwrote file")
+	}
+}
+
+func TestPublicSnapshot(t *testing.T) {
+	raw := []byte(`{"vivaldi":{"tabs":{"bar":{"width":250}},"secret":"private","theme":{"schedule":{"o_s":{"light":"private"}}},"actions":[{"COMMAND_COPY":{"shortcuts":["meta+c"]},"COMMAND_CLEAR":{"shortcuts":[]},"COMMAND_NEW":{"shortcuts":["shift+meta+c"]},"COMMAND_UNSAFE":{"shortcuts":["private"]},"private":{"shortcuts":["ctrl+1"]}}],"workspaces":{"list":[{"id":2,"name":"private"},{"id":1,"name":"private"}],"link_routes":[{"workspaceId":1,"type":"STARTSWITH","expression":"https://example.org/"},{"workspaceId":1,"type":"STARTSWITH","expression":"https://private/"}]}}}`)
+	defaults := object{"COMMAND_COPY": object{"shortcuts": []any{"meta+c"}}, "COMMAND_CLEAR": object{"shortcuts": []any{"ctrl+d"}}}
+	public := preferences{Workspaces: []workspace{{ID: 1, Name: "Public", Prefixes: []string{"https://example.org/"}}}}
+	spec, err := extract(raw, public, defaults)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(spec)
+	if bytes.Contains(data, []byte("private")) || len(spec.Preferences) != 1 || len(spec.Workspaces) != 1 || len(spec.Workspaces[0].Prefixes) != 1 || len(spec.Shortcuts) != 2 || spec.Shortcuts["COMMAND_CLEAR"] == nil || spec.Shortcuts["COMMAND_NEW"][0] != "shift+meta+c" {
+		t.Fatalf("unexpected snapshot %s", data)
+	}
+	for _, bad := range []string{"{", "{}", "null", `{"vivaldi":{"actions":[{}]}}`} {
+		if _, err := extract([]byte(bad), public, defaults); err == nil {
+			t.Fatal("accepted incomplete profile")
+		}
+	}
+}
+
+func TestSnapshotRoundTrip(t *testing.T) {
+	paths, _ := filepath.Glob("/Applications/Vivaldi.app")
+	if len(paths) == 0 {
+		t.Skip("Vivaldi not installed")
+	}
+	base, root := t.TempDir(), t.TempDir()
+	for _, file := range []string{"config.toml", "public.toml"} {
+		data, err := os.ReadFile(filepath.Join("../vivaldi", file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(base, file), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := applyVivaldi(root, base); err != nil {
+		t.Fatal(err)
+	}
+	if err := snapshot(root, base); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(base, "config.toml")
+	before, err := os.ReadFile(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := t.TempDir()
+	if err := applyVivaldi(other, base); err != nil {
+		t.Fatal(err)
+	}
+	if err := snapshot(other, base); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(other, "Default/Preferences"), []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := snapshot(other, base); err == nil {
+		t.Fatal("accepted corrupt profile")
+	}
+	after, err := os.ReadFile(dest)
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatal("unstable snapshot")
 	}
 }
