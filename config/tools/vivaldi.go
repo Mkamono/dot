@@ -17,7 +17,7 @@ import (
 type object = map[string]any
 type preferences struct {
 	Preferences object
-	Shortcuts   map[string]string `toml:"workspace_shortcuts"`
+	Shortcuts   map[string]string `toml:"shortcuts"`
 	Workspaces  []struct {
 		ID          int64
 		Name, Emoji string
@@ -174,8 +174,11 @@ func shortcuts(v object, bindings map[string]string) error {
 	if !ok {
 		return errors.New("invalid command map")
 	}
-	for index, key := range bindings {
-		name := "COMMAND_WORKSPACE_SWITCH_" + index
+	for name, key := range bindings {
+		// Copy Page Address has no entry until its first shortcut is assigned.
+		if _, exists := commands[name]; !exists && name == "COMMAND_PAGE_COPY_URL" {
+			commands[name] = object{}
+		}
 		target, ok := commands[name].(object)
 		if !ok {
 			return fmt.Errorf("missing %s", name)

@@ -20,11 +20,11 @@
 "theme.schedule.o_s.light" = "VivaldiZen"
 "theme.schedule.o_s.dark" = "Vivaldi2"
 
-# Extra keys for ungrouped tabs, then each workspace in order.
-[workspace_shortcuts]
-1 = "ctrl+1"
-2 = "ctrl+2"
-3 = "ctrl+3"
+[shortcuts]
+COMMAND_PAGE_COPY_URL = "shift+meta+c" # ⌘⇧C
+COMMAND_WORKSPACE_SWITCH_1 = "ctrl+1"
+COMMAND_WORKSPACE_SWITCH_2 = "ctrl+2"
+COMMAND_WORKSPACE_SWITCH_3 = "ctrl+3"
 
 # Keep IDs stable. Order determines keyboard shortcuts.
 [[workspace]]

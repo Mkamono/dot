@@ -26,7 +26,7 @@ func TestProfile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"9007199254740993", `"keep":true`, `"name":"manual"`, `"id":"manual"`, `"ctrl+1"`, `"ctrl+2"`, `"ctrl+3"`} {
+	for _, want := range []string{"9007199254740993", `"keep":true`, `"name":"manual"`, `"id":"manual"`, `"ctrl+1"`, `"ctrl+2"`, `"ctrl+3"`, `"COMMAND_PAGE_COPY_URL":{"shortcuts":["shift+meta+c"]}`} {
 		if !bytes.Contains(first, []byte(want)) {
 			t.Errorf("missing %s", want)
 		}
@@ -49,7 +49,7 @@ func TestProfile(t *testing.T) {
 func TestConflict(t *testing.T) {
 	v := object{}
 	json.Unmarshal([]byte(`{"actions":[{"COMMAND_WORKSPACE_SWITCH_1":{},"OTHER":{"shortcuts":["ctrl+1"]}}]}`), &v)
-	if err := shortcuts(v, map[string]string{"1": "ctrl+1"}); err == nil {
+	if err := shortcuts(v, map[string]string{"COMMAND_WORKSPACE_SWITCH_1": "ctrl+1"}); err == nil {
 		t.Fatal("shortcut collision")
 	}
 }
