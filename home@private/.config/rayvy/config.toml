@@ -12,10 +12,6 @@ bundle_id = 'com.mitchellh.ghostty'
 key = 'option+t'
 
 [[hotkeys]]
-bundle_id = 'app.zen-browser.zen'
-key = 'option+b'
-
-[[hotkeys]]
 bundle_id = 'com.apple.systempreferences'
 key = 'option+i'
 
@@ -30,3 +26,7 @@ key = 'option+p'
 [[hotkeys]]
 bundle_id = 'com.openai.codex'
 key = 'option+a'
+
+[[hotkeys]]
+bundle_id = 'com.vivaldi.Vivaldi'
+key = 'option+b'
