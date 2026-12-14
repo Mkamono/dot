@@ -1,3 +1,11 @@
+[auto_quit]
+'app.zen-browser.zen' = 1800
+'com.apple.Terminal' = 600
+'com.apple.systempreferences' = 300
+'com.mkamono.Pulse' = 300
+'com.spotify.client' = 180
+'io.tailscale.ipn.macsys' = 300
+
 [clipboard]
 enabled = true
 excluded_bundle_ids = []
