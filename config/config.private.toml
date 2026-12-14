@@ -71,3 +71,7 @@ test -d "$app"
 [tasks."vivaldi:apply"]
 description = "Vivaldi の外観とワークスペースの URL ルールを適用（要終了）"
 run = 'python3 -B "$HOME/.config/mise/vivaldi/apply.py"'
+
+[tasks."vivaldi:bitwarden"]
+description = "Vivaldi で Bitwarden の公式ストアページを開く"
+run = 'open -a Vivaldi "https://chromewebstore.google.com/detail/nngceckbapebfimnlniiiahkandclblb"'

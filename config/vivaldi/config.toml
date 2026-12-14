@@ -4,6 +4,7 @@
 "tabs.bar.position" = 1 # left
 "tabs.bar.width" = 236
 "tabs.bar.expand_on_hover" = true
+"biscuit.auto_hide_close_delay" = 150 # ms, shared with other auto-hide UI
 "tabs.thumbnails" = false
 "tabs.show_synced_tabs_button" = false
 "tabs.show_trash_can" = false
