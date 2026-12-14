@@ -142,10 +142,18 @@ def apply(name, key):
     pids = sp.run(["pgrep", "-fx", re.escape(str(exe)) + "( .*)?"], capture_output=True, text=True).stdout.split()
     if pids:
         job = f"gui/{os.getuid()}/dev.mise.{name}"
-        if sp.run(["launchctl", "print", job], stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode == 0:
+        agent = sp.run(["launchctl", "print", job], capture_output=True, text=True)
+        # A registered but idle agent can coexist with a manually opened instance.
+        managed = re.search(r"^\s*pid = (\d+)$", agent.stdout, re.M)
+        for pid in pids:
+            if not managed or pid != managed[1]:
+                try:
+                    os.kill(int(pid), 15)
+                except ProcessLookupError:
+                    pass
+        if agent.returncode == 0:
             run("launchctl", "kickstart", "-k", job)
         else:
-            run("kill", "-TERM", *pids)
             run("open", "-n", app)
     print(name, "signed", "and restarted" if pids else "")
 
