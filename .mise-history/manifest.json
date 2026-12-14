@@ -8,12 +8,6 @@
       "variants": []
     },
     {
-      "path": "home/.config/ghostty/config",
-      "autosave": true,
-      "encrypt": false,
-      "variants": []
-    },
-    {
       "path": "home/.config/menu-bar-shelf/config.json",
       "autosave": true,
       "encrypt": false,

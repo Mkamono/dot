@@ -1,5 +1,4 @@
 [dotfiles]
-"~/.config/ghostty/config" = { mode = "track" }
 "~/.config/menu-bar-shelf/config.json" = { mode = "track", variants = [{ profile = "private" }] }
 "~/.config/mise" = { mode = "track" }
 "~/.config/remap/config.json" = { mode = "track" }
