@@ -15,29 +15,6 @@ exclude = ["~/.config/mise/miserc.toml"]
 "brew-cask:meetingbar" = "latest"
 "brew-cask:slack" = "latest"
 
-[bootstrap.packages."macos-app:rayvy"]
-version = "0.8.0"
-url = "https://github.com/Mkamono/rayvy/releases/download/v{{version}}/Rayvy-{{version}}-arm64.zip"
-sha256 = "302b50db79407a9d888c052bf02da17a83c5f0ab38d878902143f219928be842"
-artifact = "Rayvy.app"
-os = "macos/arm64"
-
-[bootstrap.macos.launchd.agents.rayvy]
-program = "/Applications/Rayvy.app/Contents/MacOS/Rayvy"
-run_at_load = true
-
-[bootstrap.packages."macos-app:remap"]
-version = "0.3.0"
-url = "https://github.com/Mkamono/remap/releases/download/v{{version}}/remap-{{version}}-arm64.zip"
-sha256 = "a27447763bc18e79442b4bcdb15af1e59f57ddf3b9b83694072a9a9fdade6edf"
-artifact = "remap.app"
-os = "macos/arm64"
-
-[bootstrap.macos.launchd.agents.remap]
-program = "/Applications/remap.app/Contents/MacOS/remap"
-run_at_load = true
-process_type = "Interactive"
-
 [bootstrap.services.mise-history]
 builtin = "history-watch"
 
@@ -101,10 +78,3 @@ auto_env = true
 env = []
 EOF
 '''
-
-[bootstrap.packages."macos-app:pulse"]
-version = "0.1.2"
-url = "https://github.com/Mkamono/pulse/releases/download/v{{version}}/Pulse-{{version}}-arm64.zip"
-sha256 = "f5839b478029be509ca885807dca3ec131c71428f431f810746e87e2cd5c1d16"
-artifact = "Pulse.app"
-os = "macos/arm64"

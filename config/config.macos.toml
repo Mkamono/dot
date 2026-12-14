@@ -5,7 +5,7 @@ python = "3.14"
 yt-dlp = "latest"
 
 [bootstrap.hooks]
-post-packages = '/usr/bin/python3 -I "$HOME/.config/mise/local-apps.py" post-packages'
+post-packages = '"$HOME/.local/bin/mise" exec python@3.14 -- python -I "$HOME/.config/mise/local-apps.py" post-packages'
 # Install Python before the gcloud installer runs on a clean Mac.
 pre-tools = '''
 mise="$HOME/.local/bin/mise"
@@ -45,6 +45,36 @@ version = "2.42.0"
 url = "https://github.com/openai/tart/releases/download/{{version}}/tart.tar.gz"
 sha256 = "a95dda214b5f676298430d665a8174992e6b300dd20c653385b60481ae819ddf"
 artifact = "tart.app"
+os = "macos/arm64"
+
+[bootstrap.packages."macos-app:rayvy"]
+version = "0.8.0"
+url = "https://github.com/Mkamono/rayvy/releases/download/v{{version}}/Rayvy-{{version}}-arm64.zip"
+sha256 = "302b50db79407a9d888c052bf02da17a83c5f0ab38d878902143f219928be842"
+artifact = "Rayvy.app"
+os = "macos/arm64"
+
+[bootstrap.macos.launchd.agents.rayvy]
+program = "/Applications/Rayvy.app/Contents/MacOS/Rayvy"
+run_at_load = true
+
+[bootstrap.packages."macos-app:remap"]
+version = "0.3.0"
+url = "https://github.com/Mkamono/remap/releases/download/v{{version}}/remap-{{version}}-arm64.zip"
+sha256 = "a27447763bc18e79442b4bcdb15af1e59f57ddf3b9b83694072a9a9fdade6edf"
+artifact = "remap.app"
+os = "macos/arm64"
+
+[bootstrap.macos.launchd.agents.remap]
+program = "/Applications/remap.app/Contents/MacOS/remap"
+run_at_load = true
+process_type = "Interactive"
+
+[bootstrap.packages."macos-app:pulse"]
+version = "0.1.2"
+url = "https://github.com/Mkamono/pulse/releases/download/v{{version}}/Pulse-{{version}}-arm64.zip"
+sha256 = "f5839b478029be509ca885807dca3ec131c71428f431f810746e87e2cd5c1d16"
+artifact = "Pulse.app"
 os = "macos/arm64"
 
 [bootstrap.packages."macos-app:menu-bar-shelf"]
@@ -254,12 +284,12 @@ lowpowermode = 0
 # Keep the release versions pinned above. Sign using this Mac's login keychain.
 [tasks."app:update"]
 description = "Install and sign one pinned macOS app"
-run = '/usr/bin/python3 -I "$HOME/.config/mise/local-apps.py" update'
+run = 'python -I "$HOME/.config/mise/local-apps.py" update'
 
 [tasks."app:update-all"]
 description = "Install and sign all pinned personal macOS apps"
-run = '/usr/bin/python3 -I "$HOME/.config/mise/local-apps.py" update-all'
+run = 'python -I "$HOME/.config/mise/local-apps.py" update-all'
 
 [tasks."app:sign"]
 description = "Sign a trusted local build: app:sign <name> <path.app>"
-run = '/usr/bin/python3 -I "$HOME/.config/mise/local-apps.py" build'
+run = 'python -I "$HOME/.config/mise/local-apps.py" build'
