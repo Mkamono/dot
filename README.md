@@ -121,6 +121,7 @@ mise bootstrap status --missing
 mise bootstrap settings status --missing
 mise dot status
 node --version
+go version
 python --version
 gcloud --version
 yt-dlp --version
@@ -131,7 +132,7 @@ yt-dlp --version
 | mise | `~/.local/bin/mise` が使われ、`config.macos.toml` が読み込まれる。個人用では `config.private.toml` も表示される |
 | bootstrap | どちらの `--missing` にも未適用項目が残っていない。電源設定は `settings status` で確認できる |
 | mise dot | 同期の競合、エラー、自動監視の警告がない |
-| 開発ツール | Node.js は LTS、Python は 3.14 系。gcloud と yt-dlp もバージョンが表示される |
+| 開発ツール | Go は latest、Node.js は LTS、Python は 3.14 系。gcloud と yt-dlp もバージョンが表示される |
 
 ### アプリの動作確認
 
@@ -152,7 +153,7 @@ yt-dlp --version
 | 変更内容 | 編集先 |
 | --- | --- |
 | 共通のツールとアプリ、Dock の自動非表示、Finder の表示形式 | `~/.config/mise/config.toml` |
-| macOS の電源設定、Dock と Finder の defaults | `~/.config/mise/config.macos.toml` |
+| 自作アプリのバージョンと起動設定、macOS の電源設定、Dock と Finder の defaults | `~/.config/mise/config.macos.toml` |
 | 個人用のアプリとタスク | `~/.config/mise/config.private.toml` |
 | Vivaldi の外観、ワークスペース、ショートカット | `~/.config/mise/vivaldi/` |
 | Ghostty、Rayvy、remap、Menu Bar Shelf | `mise dot paths` に表示される各アプリの設定ファイル |
@@ -190,8 +191,9 @@ README やセットアップページの変更は通常の Git 操作で反映�
 
 | 配布元 | パッケージ名 | 設定ファイル（`~/.config/mise/` 配下） |
 | --- | --- | --- |
-| [Rayvy](https://github.com/Mkamono/rayvy/releases) | `macos-app:rayvy` | `config.toml` |
-| [remap](https://github.com/Mkamono/remap/releases) | `macos-app:remap` | `config.toml` |
+| [Rayvy](https://github.com/Mkamono/rayvy/releases) | `macos-app:rayvy` | `config.macos.toml` |
+| [Pulse](https://github.com/Mkamono/pulse/releases) | `macos-app:pulse` | `config.macos.toml` |
+| [remap](https://github.com/Mkamono/remap/releases) | `macos-app:remap` | `config.macos.toml` |
 | [Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf/releases) | `macos-app:menu-bar-shelf` | `config.macos.toml` |
 
 ### 1. リリースを選ぶ
@@ -230,17 +232,28 @@ shasum -a 256 -c Rayvy-X.Y.Z-arm64.zip.sha256
 mise bootstrap packages apply --dry-run macos-app:rayvy
 ```
 
-対象とバージョンを確認し、更新を適用します。
+対象とバージョンを確認し、次のいずれかで設定済みの版を適用します。
 
 ```zsh
-mise bootstrap packages apply macos-app:rayvy
+mise run app:update rayvy
+mise run app:update-all
 ```
 
-旧版が動いている場合は作業を保存し、対象のアプリを再起動します。例えば、登録済みの Rayvy の LaunchAgent は次のコマンドで再起動できます。
+個別更新には `rayvy`、`remap`、`menu-bar-shelf`、`pulse` を指定できます。
+通常の `mise bootstrap` でもパッケージ導入後に[共通署名処理](config/tools/apps.go)が動きます。
+`packages apply` 単体では署名処理を通らないため、個別更新には上のタスクを使います。
 
-```zsh
-launchctl kickstart -k "gui/$(id -u)/dev.mise.rayvy"
-```
+初回はログインキーチェーンにコード署名用の鍵を生成します。鍵の識別に使う証明書の指紋は `~/.local/state/local-apps/signing.sha1` に保存します。
+秘密鍵は Mac ごとに保持し、同期しません。署名時にキーチェーンの確認が表示されることがあります。
+署名を初めて切り替えたときは、[権限の設定](#復元後の手動設定)を確認してください。
+
+更新時は設定した SHA-256 と一致する ZIP を展開し、インストール内容と Bundle ID を照合して署名します。
+起動中の対象は署名後に再起動します。既に同じ鍵で署名済みのアプリはそのままです。
+自分でビルドした信頼できるアプリには、インストール前に `mise run app:sign rayvy ./dist/Rayvy.app` を使えます。
+この操作は配布 ZIP の照合を省くため、入手元が不明なアプリには使わないでください。
+
+署名と Vivaldi 設定のタスクは [共通の Go モジュール](config/tools) を `go run` で実行します。
+初回は mise が Go を用意し、Go が依存モジュールを取得します。テストは `go -C ~/.config/mise/tools test ./...` で実行できます。
 
 ### 4. 更新結果を確認する
 
