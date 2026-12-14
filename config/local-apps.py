@@ -116,7 +116,7 @@ def check_bundle(name, path):
 def sign(name, path, key):
     check_bundle(name, path)
     run("codesign", "-fs", key, "--timestamp=none", path)
-    run("codesign", "--verify", "--strict", "-R", requirement(name, key), path)
+    run("codesign", "--verify", "--strict", "-R=" + requirement(name, key), path)
 
 
 def requirement(name, key):
@@ -126,7 +126,7 @@ def requirement(name, key):
 def apply(name, key):
     app = APPS / package(name)[0]
     info = check_bundle(name, app)
-    if sp.run(["codesign", "--verify", "--strict", "-R", requirement(name, key), app],
+    if sp.run(["codesign", "--verify", "--strict", "-R=" + requirement(name, key), app],
               stderr=sp.DEVNULL).returncode == 0:
         print(name, "already signed")
         return
