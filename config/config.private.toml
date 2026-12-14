@@ -4,13 +4,19 @@
 "brew-cask:discord" = "latest"
 "brew-cask:google-drive" = "latest"
 "brew-cask:spotify" = "latest"
+"brew-cask:vivaldi" = "latest"
 "brew-cask:zen" = "latest"
 
 [bootstrap.hooks]
 # IK Multimedia only serves the installer when the request includes a Referer.
 final = '''
 if [ "$(/usr/bin/uname -s)" = Darwin ]; then
-    "$HOME/.local/bin/mise" -E private run install:ik-product-manager
+    "$HOME/.local/bin/mise" -E private run install:ik-product-manager || exit 1
+    if [ -L "$HOME/Library/Application Support/Vivaldi/SingletonLock" ]; then
+        echo 'Vivaldi を終了後に mise -E private run vivaldi:apply を実行してください。'
+    else
+        "$HOME/.local/bin/mise" -E private run vivaldi:apply || exit 1
+    fi
 fi
 '''
 
@@ -61,3 +67,7 @@ mounted=true
 /usr/sbin/pkgutil --pkg-info "$receipt" >/dev/null
 test -d "$app"
 '''
+
+[tasks."vivaldi:apply"]
+description = "Vivaldi の外観とワークスペースの URL ルールを適用（要終了）"
+run = 'python3 -B "$HOME/.config/mise/vivaldi/apply.py"'

@@ -1,0 +1,32 @@
+# Vivaldi 8.3 / macOS. Ctrl+Shift+1 returns to ungrouped tabs.
+# Only public HTTPS prefixes here. This file is synced to a public repository.
+[preferences]
+"tabs.bar.position" = 1 # left
+"tabs.bar.width" = 236
+"tabs.thumbnails" = false
+"tabs.show_synced_tabs_button" = false
+"tabs.show_trash_can" = false
+"panels.position" = 1 # right
+"panels.show_toggle" = false
+"panels.window_defaults.barVisible" = false
+"status_bar.display" = 2 # overlay
+"workspaces.enabled" = true
+"workspaces.button.show_name" = true
+"workspaces.button.mouse_wheel_enabled" = true
+"keyboard.shortcuts.enable" = true
+"theme.schedule.enabled" = 1
+"theme.schedule.o_s.light" = "VivaldiZen"
+"theme.schedule.o_s.dark" = "Vivaldi2"
+
+# Keep IDs stable. Order determines keyboard shortcuts.
+[[workspace]]
+id = 913001
+name = "仕事"
+emoji = "💼"
+prefixes = ["https://app.clickup.com/", "https://app.slack.com/", "https://meet.google.com/", "https://workspace.google.com/products/meet/"]
+
+[[workspace]]
+id = 913002
+name = "開発"
+emoji = "🛠️"
+prefixes = ["https://github.com/", "https://gitlab.com/", "https://console.cloud.google.com/", "https://developer.mozilla.org/"]

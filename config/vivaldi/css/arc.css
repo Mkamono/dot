@@ -1,0 +1,37 @@
+/* Vivaldi 8.3. Keep native controls, focus rings and tab hit targets. */
+#browser.tabs-left {
+  --rail: color-mix(in srgb, var(--colorBg) 84%, #8c95da);
+  --card: color-mix(in srgb, var(--colorBg) 83%, white);
+}
+#browser.tabs-left .tabbar-wrapper,
+#browser.tabs-left #tabs-tabbar-container,
+#browser.tabs-left #tabs-container {
+  background: var(--rail);
+}
+#browser.tabs-left #tabs-tabbar-container {
+  background: linear-gradient(165deg, var(--rail), color-mix(in srgb, var(--rail) 88%, #88c7bb));
+  padding-inline: 4px;
+}
+#browser.tabs-left #tabs-container { background: transparent; }
+#browser.tabs-left #tabs-container .tab {
+  border-radius: 10px;
+  padding-inline: 5px;
+  background: transparent;
+  color: var(--colorFg);
+}
+#browser.tabs-left #tabs-container .tab:not(.active):hover {
+  background: color-mix(in srgb, var(--colorFg) 8%, transparent);
+}
+#browser.tabs-left #tabs-container .tab.active {
+  background: var(--card);
+  box-shadow: 0 1px 4px #10163122;
+  font-weight: 600;
+}
+#browser.tabs-left .workspace-popup > button,
+#browser.tabs-left .UrlBar-AddressField { border-radius: 11px; }
+#browser.tabs-left .workspace-popup > button { font-weight: 600; }
+#browser.tabs-left:not(.fullscreen) #webpage-stack {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #10163114, 0 2px 8px #10163114;
+}
