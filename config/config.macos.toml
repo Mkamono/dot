@@ -36,7 +36,6 @@ TF_CLI_ARGS_apply = "--parallelism=50"
 "brew:mas" = "latest"
 "brew-cask:aside" = "latest"
 "brew-cask:chatgpt" = { adopt = true }
-"brew-cask:ghostty" = "latest"
 "brew-cask:google-chrome" = "latest"
 "brew-cask:google-japanese-ime" = "latest"
 "brew-cask:tailscale-app" = "latest"
