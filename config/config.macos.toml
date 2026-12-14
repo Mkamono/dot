@@ -5,6 +5,7 @@ python = "3.14"
 yt-dlp = "latest"
 
 [bootstrap.hooks]
+post-packages = '/usr/bin/python3 -I "$HOME/.config/mise/local-apps.py" post-packages'
 # Install Python before the gcloud installer runs on a clean Mac.
 pre-tools = '''
 mise="$HOME/.local/bin/mise"
@@ -249,3 +250,16 @@ value = false
 
 [bootstrap.settings.macos.power]
 lowpowermode = 0
+
+# Keep the release versions pinned above. Sign using this Mac's login keychain.
+[tasks."app:update"]
+description = "Install and sign one pinned macOS app"
+run = '/usr/bin/python3 -I "$HOME/.config/mise/local-apps.py" update'
+
+[tasks."app:update-all"]
+description = "Install and sign all pinned personal macOS apps"
+run = '/usr/bin/python3 -I "$HOME/.config/mise/local-apps.py" update-all'
+
+[tasks."app:sign"]
+description = "Sign a trusted local build: app:sign <name> <path.app>"
+run = '/usr/bin/python3 -I "$HOME/.config/mise/local-apps.py" build'

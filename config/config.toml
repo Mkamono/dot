@@ -108,6 +108,3 @@ url = "https://github.com/Mkamono/pulse/releases/download/v{{version}}/Pulse-{{v
 sha256 = "f5839b478029be509ca885807dca3ec131c71428f431f810746e87e2cd5c1d16"
 artifact = "Pulse.app"
 os = "macos/arm64"
-
-[bootstrap.hooks]
-post-packages = 'if [ -x "$HOME/.local/bin/rayvy-sign" ]; then "$HOME/.local/bin/rayvy-sign"; fi'
