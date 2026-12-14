@@ -1,4 +1,4 @@
-# Vivaldi 8.3 / macOS. Ctrl+Shift+1 returns to ungrouped tabs.
+# Vivaldi 8.3 / macOS. Ctrl+1 returns to ungrouped tabs.
 # Only public HTTPS prefixes here. This file is synced to a public repository.
 [preferences]
 "tabs.bar.position" = 1 # left
@@ -18,6 +18,12 @@
 "theme.schedule.enabled" = 1
 "theme.schedule.o_s.light" = "VivaldiZen"
 "theme.schedule.o_s.dark" = "Vivaldi2"
+
+# Extra keys for ungrouped tabs, then each workspace in order.
+[workspace_shortcuts]
+1 = "ctrl+1"
+2 = "ctrl+2"
+3 = "ctrl+3"
 
 # Keep IDs stable. Order determines keyboard shortcuts.
 [[workspace]]

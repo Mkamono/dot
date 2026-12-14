@@ -11,8 +11,26 @@ BASE = Path(__file__).resolve().parent
 ROOT = Path.home() / "Library/Application Support/Vivaldi"
 
 
+def add_shortcuts(v, spec):
+    # Vivaldi stores the complete command map once any shortcut is customized.
+    if not v.get("actions"):
+        frameworks = Path("/Applications/Vivaldi.app/Contents/Frameworks")
+        schema = next(frameworks.glob("*/Versions/Current/Resources/vivaldi/prefs_definitions.json"))
+        v["actions"] = json.loads(schema.read_bytes())["vivaldi"]["actions"]["default_mac"]
+    commands = v["actions"][0]
+    for index, key in spec["workspace_shortcuts"].items():
+        name = f"COMMAND_WORKSPACE_SWITCH_{index}"
+        for other, command in commands.items():
+            if other != name and key in command.get("shortcuts", []):
+                raise ValueError(f"{key} is already assigned to {other}")
+        keys = commands[name].setdefault("shortcuts", [])
+        if key not in keys:
+            keys.append(key)
+
+
 def merge(data, spec):
     v = data.setdefault("vivaldi", {})
+    add_shortcuts(v, spec)
     for key, value in spec["preferences"].items():
         target = v
         *parents, leaf = key.split(".")
