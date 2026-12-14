@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac セットアップ · Mkamono</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fc;color:#191e37;font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+main{width:min(760px,92%);margin:0 auto;padding:26px 0 60px}
+header,.row,nav,button{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{font:600 14px ui-monospace,monospace;margin-bottom:46px}
+a{color:#4644b9;text-underline-offset:4px}
+header a{color:inherit;text-decoration:none}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.045em;line-height:1.3}
+h2{font-size:21px;letter-spacing:-.02em}
+p,small{color:#555f75}small{font-size:13px}
+.hero{display:flex;align-items:center;gap:22px;margin-bottom:26px}
+.hero svg{flex:none;width:86px}.hero p{margin-top:6px;font-size:14px}
+section{background:white;border:1px solid #dfe2ed;border-radius:20px;padding:26px;margin-bottom:20px;box-shadow:0 4px 20px #22285906}
+nav{background:#eff0f7;border-radius:13px;padding:5px;gap:4px}
+button{justify-content:center;cursor:pointer;border:0;font:inherit;font-weight:600;border-radius:9px;padding:10px 16px;color:inherit;background:transparent}
+nav button{flex:1;color:#535d75}
+button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #20235420;color:#4742bc}
+button:hover{filter:brightness(.92)}
+#detail{margin:14px 0;font-size:14px}
+.terminal{background:#191e35;color:#f5f6ff;padding:17px 19px;border-radius:13px;margin:14px 0}
+.terminal .row{font-size:13px;color:#c9cfe9;margin-bottom:12px}
+#copy{background:#c0f3dd;color:#103b32;padding:6px 14px;gap:6px}
+code{font:14px/1.65 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all}
+#after{scroll-margin-top:20px}label{display:flex;align-items:flex-start;padding:12px 0;border-top:1px solid #ebedf4;font-size:15px;gap:12px}
+input{width:19px;height:19px;flex:none;margin:4px 0 0;accent-color:#504bc7}
+label:has(:checked){color:#71788b;text-decoration:line-through}
+#after .row{margin-bottom:14px}footer{font-size:14px;text-align:center}
+@media(max-width:560px){section{padding:17px}header{margin-bottom:30px}.hero{gap:12px}.hero svg{width:54px}.terminal{padding:14px}code{font-size:13px}nav button{padding:9px 4px}}
+</style>
+<main>
+<header><a href="https://github.com/Mkamono/macos">Mkamono / macos ↗</a><a href="https://github.com/Mkamono/macos/blob/main/docs/setup">スクリプトを見る ↗</a></header>
+<div class="hero">
+<svg viewBox="0 0 96 90" fill="none" aria-hidden="true">
+<rect x="9" y="5" width="78" height="60" rx="10" fill="#282951"/>
+<rect x="14" y="10" width="68" height="50" rx="6" fill="#aca6ff"/>
+<path d="M14 51Q35 25 49 43T82 28V54Q82 60 76 60H20Q14 60 14 54Z" fill="#655add"/>
+<path d="M9 65H87L95 76Q95 82 89 82H7Q1 82 1 76Z" fill="#c6cbdf"/>
+<path d="M2 76H94" stroke="#898eb1" stroke-width="2"/>
+<path d="M39 70H57" stroke="#898eb1" stroke-width="3" stroke-linecap="round"/>
+<path d="M33 26L42 34L33 42M49 43H62" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div><h1>Mac セットアップ</h1><p>Apple Silicon · macOS 27 以降 · 初回の GitHub ログインは不要</p></div>
+</div>
+<section aria-label="セットアップコマンド">
+<nav aria-label="Mac の用途">
+<button data-profile="private" aria-pressed="true">個人用 Mac</button>
+<button data-profile="work" aria-pressed="false">仕事用 Mac</button>
+</nav>
+<p id="detail" aria-live="polite">共通構成に Bitwarden、Brave、Discord、Google Drive、Spotify、Zen、IK Product Manager を追加します。</p>
+<div class="terminal">
+<div class="row"><span>ターミナルに貼り付けて実行</span><button id="copy" aria-live="polite">コピー</button></div>
+<code id="command">curl -fsSL https://mkamono.github.io/macos/setup | bash -s -- private</code>
+</div>
+<small>mise、Command Line Tools、Homebrew を準備してから復元内容を表示します。内容を確認し、適用する場合は <b>y</b> を入力してください。途中で管理者パスワードを求められる場合があります。</small>
+<noscript><p>仕事用のコマンドは下の README を参照してください。</p></noscript>
+</section>
+<section id="after">
+<div class="row"><h2>復元後のチェックリスト</h2><small id="count" aria-live="polite"></small></div>
+<label><input type="checkbox">Mac に再ログインし、新しいターミナルを開く</label>
+<label><input type="checkbox">Rayvy、remap、Menu Bar Shelf にアクセシビリティを許可し、Menu Bar Shelf に画面収録も許可する</label>
+<label><input type="checkbox">Google 日本語入力を入力ソースに追加する</label>
+<label><input type="checkbox">ブラウザと Tailscale など、利用するサービスにログインする</label>
+<label><input type="checkbox">Git の名前とメールアドレスを設定し、同期する場合は GitHub CLI で認証する</label>
+<label><input type="checkbox">README に沿ってツールのバージョンとショートカットを確認する</label>
+<small>チェック状態はこのブラウザに保存されます。<a href="https://github.com/Mkamono/macos#復元後の手動設定">認証手順と確認コマンド ↗</a></small>
+</section>
+<footer><a href="https://github.com/Mkamono/macos#macの復元">README で手動の復元手順を見る ↗</a></footer>
+</main>
+<script>
+const command = document.querySelector('#command')
+const detail = document.querySelector('#detail')
+const personal = detail.textContent
+const copy = document.querySelector('#copy')
+const profiles = document.querySelectorAll('[data-profile]')
+const prefix = command.textContent.slice(0, -'private'.length)
+for (const button of profiles) {
+  button.onclick = () => {
+    for (const item of profiles) item.setAttribute('aria-pressed', String(item === button))
+    const profile = button.dataset.profile
+    command.textContent = prefix + profile
+    detail.textContent = profile === 'private' ? personal :
+      '共通構成のみを導入します。ブラウザは Aside と Google Chrome、Option+B で開くのは Aside です。'
+    copy.textContent = 'コピー'
+  }
+}
+copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(command.textContent)
+    copy.textContent = 'コピー済み'
+  } catch {
+    window.getSelection().selectAllChildren(command)
+    copy.textContent = '⌘C でコピー'
+  }
+}
+const checks = [...document.querySelectorAll('input')]
+function count() {
+  document.querySelector('#count').textContent = checks.filter(x => x.checked).length + ' / ' + checks.length
+}
+checks.forEach((box, i) => {
+  const key = 'macos-check-v1-' + i
+  try { box.checked = localStorage.getItem(key) === 'true' } catch {}
+  box.onchange = () => {
+    try { localStorage.setItem(key, String(box.checked)) } catch {}
+    count()
+  }
+})
+count()
+</script>
+</html>

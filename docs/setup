@@ -1,0 +1,77 @@
+#!/bin/bash
+# Keep the entry point last so an incomplete download cannot start setup.
+set -euo pipefail
+
+fail() {
+  printf '%s\n' "$1" >&2
+  exit 1
+}
+
+setup() {
+  local profile=${1:-} mode=${2:-} version mise brew installer answer
+  if [[ -z $profile ]]; then
+    printf 'このMacの用途を選択してください。\n  1) 個人用    2) 仕事用\n> '
+    read -r answer </dev/tty
+    case "$answer" in
+      1) profile=private ;;
+      2) profile=work ;;
+      *) fail '中止しました。' ;;
+    esac
+  fi
+  case "$profile" in
+    work|private) ;;
+    *) fail '用途は private または work を指定してください。' ;;
+  esac
+  [[ $# -le 2 && ( -z $mode || $mode == --dry-run ) ]] || fail '使い方: bash setup [private|work] [--dry-run]'
+  [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] || fail 'Apple Silicon Mac の標準ターミナルで実行してください。'
+  version=$(sw_vers -productVersion)
+  [[ ${version%%.*} -ge 27 ]] || fail 'macOS 27 以降が必要です。'
+  [[ $EUID != 0 ]] || fail 'sudo を付けずに実行してください。'
+  cd "$HOME"
+  mise="$HOME/.local/bin/mise"
+  brew=/opt/homebrew/bin/brew
+  export PATH="$HOME/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+  export MISE_AUTO_ENV=1
+  unset MISE_ENV
+  if [[ $profile == work && -f $HOME/.config/mise/miserc.local.toml ]] &&
+     grep -q private "$HOME/.config/mise/miserc.local.toml"; then
+    fail 'このMacには個人用の構成が保存されています。移行手順を確認してください。'
+  fi
+
+  if [[ $mode == --dry-run ]]; then
+    [[ -x $mise && -x $brew ]] && xcode-select -p >/dev/null || fail 'プレビューには mise、Homebrew、Command Line Tools が必要です。'
+  else
+    exec </dev/tty
+    printf '構成 %s — mise、Command Line Tools、Homebrew を準備します。\n' "$profile"
+    if [[ ! -x $mise ]]; then
+      installer=$(curl -fsSL https://mise.run)
+      /bin/sh -c "$installer"
+    fi
+    "$mise" bootstrap macos command-line-tools apply
+    xcode-select -p >/dev/null || fail 'Command Line Tools の導入完了後、もう一度実行してください。'
+    if [[ ! -x $brew ]]; then
+      installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
+      /bin/bash -c "$installer"
+    fi
+    [[ -x $brew ]] || fail 'Homebrew の導入を確認してください。'
+  fi
+
+  local -a cmd
+  cmd=("$mise")
+  if [[ $profile == private ]]; then cmd+=(-E private); fi
+  cmd+=(bootstrap --adopt Mkamono/macos)
+  "${cmd[@]}" --dry-run
+  if [[ $mode == --dry-run ]]; then return 0; fi
+
+  printf '\n%s の構成を適用しますか？ [y/N] ' "$profile"
+  read -r answer
+  case "$answer" in
+    y|Y|yes|YES) ;;
+    *) printf '構成の適用を中止しました。準備済みのツールは残ります。\n'; return 0 ;;
+  esac
+  if [[ $profile == private ]]; then cmd+=(--save-env); fi
+  "${cmd[@]}"
+  printf '\n復元完了。Mac に再ログインして手動設定に進んでください。\nhttps://mkamono.github.io/macos/#after\n'
+}
+
+setup "$@"

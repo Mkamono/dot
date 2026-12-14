@@ -1,10 +1,22 @@
 # Macの復元
 
-Apple Silicon・macOS 27以降の新しいMacを対象とする。標準のターミナル（zsh）で、**[個人用](#個人用macの復元)か[仕事用](#仕事用macの復元)のどちらか一方**を実行し、[手動設定](#復元後の手動設定)へ進む。
+Apple Silicon・macOS 27以降の新しいMacを対象とする。標準のターミナル（zsh）を使う。
 
-最初のブロックで [mise](https://mise.jdx.dev/installing-mise.html)、Xcode Command Line Tools、[Homebrew](https://brew.sh/ja/) を準備する。`--dry-run` は最後の復元コマンドだけに適用される。管理者パスワードを求められる場合がある。
+最初に [mise](https://mise.jdx.dev/installing-mise.html)、Xcode Command Line Tools、[Homebrew](https://brew.sh/ja/) を準備する。`--dry-run` は最後の復元コマンドだけに適用される。管理者パスワードを求められる場合がある。
 
 既存のMacから移行する場合は、先に[移行時の注意](#移行時の注意)を確認する。
+
+## 最短で復元する
+
+[セットアップページ](https://mkamono.github.io/macos/)で用途を選んでコマンドをコピーする。直接ターミナルで次のコマンドを実行してもよい。個人用は `1`、仕事用は `2` を選ぶ。
+
+```zsh
+curl -fsSL https://mkamono.github.io/macos/setup | bash
+```
+
+[スクリプト](docs/setup)は準備後に復元予定を表示する。`y` で適用し、完了後は[手動設定](#復元後の手動設定)へ進む。準備したツールは中止しても残る。GitHub へのログインは設定を書き戻すときに行う。
+
+以下はスクリプトを使わずに手動で復元する場合の手順。
 
 ## 個人用Macの復元
 
