@@ -167,7 +167,7 @@ yt-dlp --version
 | 自作アプリのバージョンと起動設定、macOS の電源設定、Dock と Finder の defaults | `~/.config/mise/config.macos.toml` |
 | 個人用のアプリとタスク | `~/.config/mise/config.private.toml` |
 | Vivaldi の外観、ワークスペース、ショートカット | Vivaldi の設定画面で変更すると自動保存 |
-| Ghostty、Rayvy、remap、Menu Bar Shelf | `mise dot paths` に表示される各アプリの設定ファイル |
+| Rayvy、remap、Menu Bar Shelf | `mise dot paths` に表示される各アプリの設定ファイル |
 | プロジェクト固有の Python や Go | 各プロジェクトの `mise.toml` |
 | README、AGENTS.md、セットアップページ | macos の Git 作業ツリーにある `README.md`、`AGENTS.md`、`docs/` |
 
