@@ -1,96 +1,117 @@
 # Macの復元
 
-Apple Silicon・macOS 27以降の新しいMacを対象とする。標準のターミナル（zsh）を使う。
+[mise](https://mise.jdx.dev/) で、Apple Silicon 搭載の Mac に開発ツール、アプリ、macOS の設定をまとめて導入します。対象は macOS 27 以降です。
 
-最初に [mise](https://mise.jdx.dev/installing-mise.html)、Xcode Command Line Tools、[Homebrew](https://brew.sh/ja/) を準備する。`--dry-run` は最後の復元コマンドだけに適用される。管理者パスワードを求められる場合がある。
+[初回セットアップ](#初回セットアップ) · [復元後の手動設定](#復元後の手動設定) · [動作確認](#動作確認) · [設定の変更と同期](#設定の変更と同期) · [自作アプリの更新](#自作アプリの更新)
 
-既存のMacから移行する場合は、先に[移行時の注意](#移行時の注意)を確認する。
+> [!IMPORTANT]
+> このリポジトリは公開されています。`private` は個人用の構成名です。追跡対象のファイルは保存後に自動で公開されることがあるため、認証情報や非公開の URL を書き込まないでください。
 
-## 最短で復元する
+## 初回セットアップ
 
-[セットアップページ](https://mkamono.github.io/macos/)で用途を選んでコマンドをコピーする。直接ターミナルで次のコマンドを実行してもよい。個人用は `1`、仕事用は `2` を選ぶ。
+既存の環境を引き継ぐ場合は、先に[移行時の注意](#移行時の注意)を確認してください。
+
+| 選択 | 構成 | 導入するもの |
+| --- | --- | --- |
+| `1` | 個人用 | 共通構成に加えて [Vivaldi、Bitwarden などの個人用アプリ](config/config.private.toml) |
+| `2` | 仕事用 | [共通のツールとアプリ](config/config.toml)、[macOS 用の設定](config/config.macos.toml) |
+
+標準のターミナル（zsh）で次のコマンドを実行し、用途を選びます。`sudo` は付けません。[セットアップページ](https://mkamono.github.io/macos/)では、用途を指定したコマンドをコピーできます。
 
 ```zsh
 curl -fsSL https://mkamono.github.io/macos/setup | bash
 ```
 
-[スクリプト](docs/setup)は準備後に復元予定を表示する。`y` で適用し、完了後は[手動設定](#復元後の手動設定)へ進む。準備したツールは中止しても残る。GitHub へのログインは設定を書き戻すときに行う。
+1. [セットアップスクリプト](docs/setup)が mise、Xcode Command Line Tools、Homebrew を準備します。管理者パスワードを求められる場合があります。
+2. 復元予定を確認し、適用する場合は `y` を入力します。ここで中止しても、準備したツールは残ります。
+3. 完了したら Mac に再ログインし、[復元後の手動設定](#復元後の手動設定)に進みます。
 
-以下はスクリプトを使わずに手動で復元する場合の手順。
+<details>
+<summary>セットアップスクリプトを使わずに復元する</summary>
 
-## 個人用Macの復元
-
-共通構成に Bitwarden、Brave、Discord、Google Drive、Spotify、Zen、IK Product Manager を追加する。
-
-**1. ターミナルで準備とプレビューを実行する。** インストーラの指示に従い、準備に失敗した場合は先にそのエラーを解消する。
+まず、どちらの構成でも次の準備を行います。途中でエラーが出た場合は、その原因を解消してから次に進んでください。
 
 ```zsh
 cd ~
 curl -fsSL https://mise.run | sh
 ~/.local/bin/mise bootstrap macos command-line-tools apply
+xcode-select -p
 if [[ ! -x /opt/homebrew/bin/brew ]]; then
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
-MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/macos --dry-run
 ```
 
-**2. 導入予定を確認して適用する。** 完了後はMacに再ログインし、新しいターミナルを開く。
+以下のうち、使う構成のコマンドだけを実行します。最初のコマンドで復元予定を確認し、問題がなければ次のコマンドを実行します。`MISE_AUTO_ENV=1` は初回から macOS 用の設定を読み込むために指定します。
+
+**個人用** — `--save-env` で次回以降も `private` を使います。
+
+```zsh
+MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/macos --dry-run
+```
 
 ```zsh
 MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/macos --save-env
 ```
 
-個人用では `--save-env` で `private` の選択を保存する。再ログイン後もこの構成で同期される。[手動設定へ進む](#復元後の手動設定)。
-
-## 仕事用Macの復元
-
-共通構成だけを導入する。個人用のアプリは追加しない。
-
-**1. ターミナルで準備とプレビューを実行する。** インストーラの指示に従い、準備に失敗した場合は先にそのエラーを解消する。
+**仕事用** — 個人用の構成が保存されていない Mac で実行します。
 
 ```zsh
-cd ~
-curl -fsSL https://mise.run | sh
-~/.local/bin/mise bootstrap macos command-line-tools apply
-if [[ ! -x /opt/homebrew/bin/brew ]]; then
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-fi
-eval "$(/opt/homebrew/bin/brew shellenv)"
 MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/macos --dry-run
 ```
-
-**2. 導入予定を確認して適用する。** 完了後はMacに再ログインし、新しいターミナルを開く。
 
 ```zsh
 MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/macos
 ```
 
+適用後は Mac に再ログインします。
+
+</details>
+
+### 移行時の注意
+
+- 既存の設定と履歴をバックアップします。復元先のファイルと内容が異なる場合や、手動で移行したアプリを mise が管理できない場合は、復元が止まることがあります。上書きする前に差分を確認してください。
+- 旧構成では `~/.config/mise.toml` の `XDG_CONFIG_HOME` と `~/.zprofile` の Homebrew 版 mise の起動設定を確認し、不要になった指定だけを外します。
+- 旧 `com.local.remap` を使っている場合は、新しい LaunchAgent に切り替えます。従来のアプリや補助プロセスは動作確認後に一つずつ削除します。
+
 ## 復元後の手動設定
 
-- [ ] システム設定の「プライバシーとセキュリティ」で Rayvy、remap、Menu Bar Shelf にアクセシビリティを許可する。Menu Bar Shelf にはアイコン取得用に画面収録も許可する。
+### Mac ごとに設定する項目
+
+- [ ] 「システム設定」→「プライバシーとセキュリティ」→「アクセシビリティ」で Rayvy、remap、Menu Bar Shelf を許可する。
+- [ ] Menu Bar Shelf がアイコンを取得できるよう、画面収録も許可する。
 - [ ] Google 日本語入力を入力ソースに追加する。
-- [ ] 個人用では `mise -E private run vivaldi:bitwarden` でストアを開き、Bitwarden を追加する。本体と拡張機能の両方にログインし、本体で Touch ID を有効にする。拡張機能の「設定 → アカウントのセキュリティ」でデスクトップとのロック解除の同期を有効にし、連携を許可する。[公式手順](https://bitwarden.com/help/biometrics/)
-- [ ] Tailscale など利用するサービスにサインインする。Dock の Arrove Duo は `dev-vm` リポジトリの手順で作成する。
-- [ ] Git の名前とメールアドレス、Dock の固定アプリを端末ごとに設定する。対応機種では[充電上限を80%に設定する](https://support.apple.com/ja-jp/102338)。
-- [ ] このリポジトリへ設定変更を同期する場合は、書き込み権限のあるアカウントで以下を実行する。公開リポジトリの取得だけなら認証は不要。
+- [ ] Git のユーザー名とメールアドレスを設定し、よく使うアプリを Dock に固定する。
+- [ ] Tailscale など利用するサービスにサインインする。Arrove Duo を使う場合は `dev-vm` リポジトリの手順で Dock 用アプリを作成する。
+- [ ] 対応機種では[充電上限を 80% に設定する](https://support.apple.com/ja-jp/102338)。
+
+### GitHub に設定を書き戻す場合
+
+公開設定の取得だけならログインは不要です。変更を同期する Mac では、書き込み権限のある GitHub アカウントで認証します。
 
 ```zsh
 gh auth login --hostname github.com --git-protocol https --web
 gh auth setup-git --hostname github.com
 ```
 
-**このリポジトリは公開されている。** `private` は構成の名前で、同期したファイルは公開される。認証情報や非公開の設定は追跡対象に含めない。
+### Vivaldi で Touch ID を使う場合（個人用）
 
-### 必要なアプリだけ追加する
+1. `mise -E private run vivaldi:bitwarden` を実行し、開いたストアから Bitwarden 拡張機能を追加します。
+2. Bitwarden 本体と拡張機能の両方にログインし、本体で Touch ID を有効にします。
+3. 拡張機能の「設定」→「アカウントのセキュリティ」でデスクトップとのロック解除の同期を有効にし、連携を許可します。
+4. 本体を起動したまま拡張機能をロックし、Touch ID で解除できるか確認します。[Bitwarden の公式手順](https://bitwarden.com/help/biometrics/)
 
-- [ ] LINE と Prime Video は Mac App Store にサインインしてから `mise run install:app-store` で導入する。
-- [ ] Melissa は `mise run install:melissa` で公式パッケージを導入する。管理者権限が必要。
-- [ ] 曲や音源の復元と製品の認証は[音楽制作ツール](#音楽制作ツール)を参照する。
+### 必要に応じて追加するアプリ
 
-## 復元結果の確認
+| アプリ | 手順 |
+| --- | --- |
+| LINE、Prime Video | Mac App Store にサインインし、`mise run install:app-store` を実行 |
+| Melissa | 管理者権限のあるアカウントで `mise run install:melissa` を実行 |
+| 音楽制作ツール | [製品ごとの導入と認証](#音楽制作ツール)を参照 |
 
-新しいターミナルで実行する。途中で失敗した場合は、その項目の出力を確認する。
+## 動作確認
+
+再ログイン後に新しいターミナルを開き、ホームディレクトリで確認します。
 
 ```zsh
 cd ~
@@ -105,111 +126,131 @@ gcloud --version
 yt-dlp --version
 ```
 
-- `mise` は `~/.local/bin/mise` を指し、`config.macos.toml` が読み込まれる。個人用では `config.private.toml` も表示される。
-- 2つの `--missing` で未適用項目を確認する。電源設定は後者で確認する。`mise dot status` では同期の競合やエラーがないことを確認する。
-- Node.js は LTS、Python は 3.14 系で、gcloud と yt-dlp もバージョンが表示される。
-- Rayvy の `Option+B` で個人用は Zen、仕事用は Aside が開く。`Command+Shift+V` でクリップボード履歴、`Option+↑/←/→/↓` でウインドウ配置を確認する。
-- remap のキー変換、Menu Bar Shelf の折りたたみ、Finder の並べ替えを確認する。Arrove Duo を使う場合は Tailscale 経由の接続も試す。
+| 確認対象 | 期待する結果 |
+| --- | --- |
+| mise | `~/.local/bin/mise` が使われ、`config.macos.toml` が読み込まれる。個人用では `config.private.toml` も表示される |
+| bootstrap | どちらの `--missing` にも未適用項目が残っていない。電源設定は `settings status` で確認できる |
+| mise dot | 同期の競合、エラー、自動監視の警告がない |
+| 開発ツール | Node.js は LTS、Python は 3.14 系。gcloud と yt-dlp もバージョンが表示される |
 
----
+### アプリの動作確認
 
-## 移行時の注意
+- **Rayvy** — ⌥B で個人用は Zen、仕事用は Aside が開きます。⌘⇧V でクリップボード履歴が開き、⌥＋矢印キーでウインドウを配置できます。
+- **remap** — 設定したとおりにキーが変換されます。
+- **Menu Bar Shelf** — メニューバーのアイコンを折りたたみ、別バーに表示できます。
+- **Finder** — 指定した順序で項目が並びます。
+- **Arrove Duo** — 利用する場合は Dock から起動し、Tailscale 経由で接続できます。
 
-- 既存の設定と履歴をバックアップする。復元先に内容の異なるファイルがあると復元が止まるので、差分を確認してから進める。アプリを手動で移行済みの場合も、mise の管理外と判定されて導入が止まることがある。
-- 旧構成から移る場合だけ、`~/.config/mise.toml` の `XDG_CONFIG_HOME` 指定と `~/.zprofile` の Homebrew 版 mise 起動設定を確認し、不要になった指定を外す。
-- 旧 `com.local.remap` を使っている場合は新しい LaunchAgent に切り替える。従来のアプリや補助プロセスは動作確認後に1件ずつ削除する。
+## 設定の変更と同期
 
-## Menu Bar Shelf
+**mise dot** は設定ファイルの変更を記録し、Mac 間で同期します。**mise bootstrap** はその設定に従ってアプリを導入し、システム設定を適用します。別の Mac にファイルが届いた後も、アプリの更新には適用操作が必要です。
 
-[Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf) は Apple Silicon の macOS 27 以降でログイン時に起動する。アイコンの右クリックから「表示するアプリを設定…」で表示先を変更できる。
+### 編集先を選ぶ
 
-`private` の Mac 間で `~/.config/menu-bar-shelf/config.json` を mise の履歴経由で同期する。同期するのは別バーに置くアプリのバンドル ID のみ。リポジトリは公開されているため ID は外部からも見える。権限は Mac ごとに設定する。対象アプリの起動後に反映されない場合は「同期した設定を再適用」を選ぶ。
+ホームディレクトリで `mise config ls` と `mise dot paths` を実行し、読み込み中の設定と追跡対象を確認します。
 
-## 音楽制作ツール
+| 変更内容 | 編集先 |
+| --- | --- |
+| 共通のツールとアプリ、Dock の自動非表示、Finder の表示形式 | `~/.config/mise/config.toml` |
+| macOS の電源設定、Dock と Finder の defaults | `~/.config/mise/config.macos.toml` |
+| 個人用のアプリとタスク | `~/.config/mise/config.private.toml` |
+| Vivaldi の外観、ワークスペース、ショートカット | `~/.config/mise/vivaldi/` |
+| Ghostty、Rayvy、remap、Menu Bar Shelf | `mise dot paths` に表示される各アプリの設定ファイル |
+| プロジェクト固有の Python や Go | 各プロジェクトの `mise.toml` |
+| README、AGENTS.md、セットアップページ | macos の Git 作業ツリーにある `README.md`、`AGENTS.md`、`docs/` |
 
-- Studio One 6はライセンスに対応する公式DMGから導入して認証する。既存の曲と音源は `~/Documents/Studio One` の `Songs` と `Sound Sets` から復元する。 [公式の導入手順](https://support.presonus.com/hc/en-us/articles/8847848511117-Studio-One-6-Installing-Studio-One-from-DMG-on-macOS)
-- Melodyne 5はCelemonyアカウントからインストーラを取得し、本体とプラグインを導入して認証する。 [公式の導入手順](https://helpcenter.celemony.com/M5/doc/melodyneEssential5/en/M5tour_InstallationActivation?env=live)
-- `private` のbootstrapは、公式インストーラからIK Product Managerを導入し、指定版より古い場合は更新する。アプリにサインインし、AmpliTube 5とTONEXを導入・認証する。 [IK Product Manager](https://ikmultimedia.com/pages/ik-product-manager)
-- MPD218 EditorはMPD218を登録済みのinMusicアカウントからダウンロードする。 [Akaiの案内](https://support.akaipro.com/en/support/solutions/articles/69000801286-akai-pro-mpd218-frequently-asked-questions)
+### 同期を確認する
 
-## 設定を変更するとき
+1. 編集前に `mise dot status` で接続先が `Mkamono/macos`、ブランチが `main`、モードが `sync` であることを確認します。
+2. `mise dot paths` で `track` と表示された実ファイルを編集します。除外されたファイルは同期されません。
+3. `mise dot status` の最新チェックポイントで変更が記録されたことを確認します。送信時刻は `Last published`、公開された差分は [main の履歴](https://github.com/Mkamono/macos/commits/main/)で確認できます。
 
-入力、外観、Finder、デスクトップ項目の表示、Dock、電源設定は bootstrap で管理する。プロジェクト固有の Python や Go は各プロジェクトの `mise.toml` に指定する。
+自動監視が正常なら、mise が変更を記録し、リモートへの送信と取り込みを行います。別の clone から同じ変更を push する必要はありません。`Automatic capture` に警告が出たら、表示された診断と対処方法を確認してください。競合がある場合は、双方の変更を保全してから差分を確認します。[mise の同期仕様](https://mise.jdx.dev/dotfiles/sync.html)
+
+README やセットアップページの変更は通常の Git 操作で反映します。自動同期で `main` が進むことがあるため、`git fetch origin` で差分を確認し、作業ツリーがクリーンで早送りできる場合は `git merge --ff-only origin/main` で取り込みます。
+
+### 変更を適用する
 
 | 操作 | コマンド |
 | --- | --- |
-| 読み込み中の設定を確認 | `mise config ls` |
 | ツールを追加 | `mise use --path <設定ファイル> <ツール>@latest` |
 | Homebrew Cask を追加 | `mise bootstrap packages use --path <設定ファイル> brew-cask:<パッケージ名>` |
-| 同期された設定の変更を確認して適用 | `mise bootstrap --dry-run` で確認後、`mise bootstrap` |
+| 同期された構成を適用 | `mise bootstrap --dry-run` で内容を確認してから `mise bootstrap` |
+| Vivaldi の設定を反映 | ⌘Q で終了し、`mise -E private run vivaldi:apply` を実行してから起動 |
 
-初回の `MISE_AUTO_ENV=1` は macOS 用の設定を読み込むために指定する。復元後は zsh の起動設定で有効になる。設定ファイルが同期されても、新しいアプリの導入などには `mise bootstrap` の実行が必要。
+### Menu Bar Shelf の表示先を変更する
 
-## mise dot と Git の使い分け
+ログイン時に起動する Menu Bar Shelf のアイコンを右クリックし、「表示するアプリを設定…」を選びます。対象アプリの起動後も表示が変わらない場合は「同期した設定を再適用」を選んでください。
 
-この Mac でどのファイルを編集すればよいかは、次のコマンドで確認する。
-
-```zsh
-mise config ls
-mise dot paths
-mise dot status
-```
-
-| 変更するもの | 編集先 | GitHub への反映 |
-| --- | --- | --- |
-| mise の設定、Vivaldi の設定や CSS | `~/.config/mise/` 内の追跡対象 | mise dot |
-| Rayvy、remap、Menu Bar Shelf などの設定 | `mise dot paths` に表示された実ファイル | mise dot。対象はプロファイルによって異なる |
-| README、AGENTS.md、docs/ | macos の Git 作業ツリー | 通常の Git 操作 |
-
-### 設定を変更して同期を確認する
-
-1. `mise dot status` の Repository で接続先が `Mkamono/macos`、ブランチが `main`、モードが `sync` か確認する。別の構成なら、その端末の設定に従う。
-2. `mise dot paths` で対象が `track` になっていることと、除外項目を確認する。例えば、このリポジトリの `config/vivaldi/config.toml` に対応する実ファイルは `~/.config/mise/vivaldi/config.toml`。**保存した内容は自動で公開され得る。** `private` は個人用プロファイルを表す。認証情報や非公開の URL は書き込まない。
-3. 実ファイルを編集する。自動監視が正常なら、mise が変更を履歴に記録し、`sync` モードではリモートへの送信と取り込みも行う。同じ変更を別の clone から重ねて push する必要はない。
-4. `mise dot status` の最新チェックポイントと Last published を確認する。公開の確認には [main の履歴](https://github.com/Mkamono/macos/commits/main/) で対象ファイルの差分を見る。Automatic capture に警告があれば、サービスの状態と表示された対処方法を確認する。競合時はローカルとリモートの差分を保存してから解消する。
-5. 同期先の Mac でも設定が届いたことを確認し、必要な適用処理を行う。例えば Vivaldi は ⌘Q で終了してから `mise -E private run vivaldi:apply` を実行し、再起動する。
-
-ドキュメントを同時に変更するときは、先に `git fetch origin` で自動同期分を確認する。作業ツリーがクリーンで早送り可能なら `git merge --ff-only origin/main` で取り込み、ドキュメントだけをステージする。
-
-詳しくは [mise の同期仕様](https://mise.jdx.dev/dotfiles/sync.html)を参照。
+個人用の Mac 間では、別バーに置くアプリのバンドル ID を `~/.config/menu-bar-shelf/config.json` で同期します。ID は公開されます。アクセシビリティと画面収録の許可は Mac ごとに必要です。
 
 ## 自作アプリの更新
 
-アプリの設定だけを変える場合は[設定の同期](#mise-dot-と-git-の使い分け)で対応できる。アプリ本体を更新する場合は、次の表で対象の配布元とバージョンの指定先を確認する。
+設定だけを変える場合は[設定の変更と同期](#設定の変更と同期)を参照してください。本体を更新する場合は、次の表で配布元とバージョンの指定先を確認します。
 
-| リリース | パッケージ名 | この Mac で編集するファイル |
+| 配布元 | パッケージ名 | 設定ファイル（`~/.config/mise/` 配下） |
 | --- | --- | --- |
-| [Rayvy](https://github.com/Mkamono/rayvy/releases) | `macos-app:rayvy` | `~/.config/mise/config.toml` |
-| [remap](https://github.com/Mkamono/remap/releases) | `macos-app:remap` | `~/.config/mise/config.toml` |
-| [Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf/releases) | `macos-app:menu-bar-shelf` | `~/.config/mise/config.macos.toml` |
+| [Rayvy](https://github.com/Mkamono/rayvy/releases) | `macos-app:rayvy` | `config.toml` |
+| [remap](https://github.com/Mkamono/remap/releases) | `macos-app:remap` | `config.toml` |
+| [Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf/releases) | `macos-app:menu-bar-shelf` | `config.macos.toml` |
 
-### 1. 配布版を用意する
+### 1. リリースを選ぶ
 
-目的のバージョンが公開済みなら次へ進む。新しい版を公開するときは、各アプリのリポジトリでテスト済みのコミットに未使用の `vX.Y.Z` タグを付け、そのタグを push する。`.github/workflows/release.yml` が arm64 用 ZIP と `.sha256` を GitHub Releases に公開し、**アプリ側**の main にある `mise.example.toml` を更新する。ワークフローの成功と対象バージョンの成果物を確認する。
+公開済みのバージョンを使う場合は、配布元から対象の arm64 用 ZIP と対応する `.sha256` ファイルをダウンロードします。
 
-### 2. macos で使う版を指定する
+<details>
+<summary>新しいバージョンを公開する場合</summary>
 
-対象リリースの ZIP と同名の `.sha256` ファイルを同じディレクトリにダウンロードする。そこで `shasum -a 256 -c ZIPファイル名.sha256` を実行し、対象 ZIP が `OK` になることを確認する。
+アプリのリポジトリで、テスト済みのコミットに未使用の `vX.Y.Z` タグを付け、そのタグを push します。`.github/workflows/release.yml` が ZIP と SHA-256 を GitHub Releases に公開し、アプリ側の `main` にある `mise.example.toml` を更新します。
 
-表の設定ファイルで対象の `[bootstrap.packages."macos-app:…"]` の `version`（先頭の v を除く）と `sha256` を一緒に変更する。アプリ側の `mise.example.toml` を参照する場合は、目的の版と一致するか確認する。既存の URL テンプレート、artifact、LaunchAgent は配布仕様が変わらない限り維持する。[同期状況も確認する](#設定を変更して同期を確認する)。
+ワークフローが成功したら、公開された ZIP と `.sha256` をダウンロードします。macos 側で使うバージョンは次の手順で指定します。
 
-### 3. 対象のアプリだけを適用する
+</details>
 
-Rayvy の例。他のアプリでは表のパッケージ名に置き換える。
+### 2. 配布ファイルを検証してバージョンを指定する
+
+両方のファイルを同じディレクトリに置き、そこで次のコマンドを実行します。ファイル名はダウンロードしたものに置き換えてください。
+
+```zsh
+shasum -a 256 -c Rayvy-X.Y.Z-arm64.zip.sha256
+```
+
+対象の ZIP に `OK` と表示されたら、表の設定ファイルを開きます。対象の `[bootstrap.packages."macos-app:…"]` で次の 2 項目を一緒に更新します。
+
+- `version` に、タグの先頭の `v` を除いたバージョンを指定します。
+- `sha256` に、検証した `.sha256` ファイルの先頭のハッシュ値を指定します。
+
+配布形式が同じなら `url`、`artifact`、LaunchAgent の設定はそのまま使えます。[同期状況](#同期を確認する)も確認してください。
+
+### 3. 対象のアプリだけを更新する
+
+以下は Rayvy の例です。他のアプリでは表のパッケージ名に置き換えます。各 Mac に設定が届いたら、まず変更予定を確認します。
 
 ```zsh
 mise bootstrap packages apply --dry-run macos-app:rayvy
+```
+
+対象とバージョンを確認し、更新を適用します。
+
+```zsh
 mise bootstrap packages apply macos-app:rayvy
 ```
 
-起動中の旧版が残っている場合は、作業を保存してから対象のアプリを再起動する。例えば登録済みの Rayvy の LaunchAgent は `launchctl kickstart -k "gui/$(id -u)/dev.mise.rayvy"` で再起動できる。別の Mac にも新しい版を入れる場合は、同期後にその端末で適用する。
+旧版が動いている場合は作業を保存し、対象のアプリを再起動します。例えば、登録済みの Rayvy の LaunchAgent は次のコマンドで再起動できます。
 
-### 4. 動作を確認する
+```zsh
+launchctl kickstart -k "gui/$(id -u)/dev.mise.rayvy"
+```
 
-インストール先のアプリのバージョンを確認し、再度 dry-run して対象に未適用の変更がないことを確認する。
+### 4. 更新結果を確認する
 
-- Rayvy は Command+Shift+V で履歴が開き、Option+矢印でウインドウが移動する。
-- remap は設定済みのキー変換が効く。
-- Menu Bar Shelf はアイコンを折りたたみ、別バーに表示できる。
+インストールしたアプリのバージョンを確認し、もう一度 dry-run して未適用の変更がないことを確認します。[アプリの動作確認](#アプリの動作確認)で操作が効かない場合は、[権限の設定](#復元後の手動設定)を見直してください。
 
-更新後に操作が効かない場合は、[復元後の手動設定](#復元後の手動設定)でアクセシビリティと画面収録の許可を確認する。旧版に戻す場合は、以前の `version` と `sha256` をセットで復元し、同じ手順で適用・確認する。
+旧版に戻す場合は、以前の `version` と `sha256` をセットで復元し、手順 3 と 4 を繰り返します。設定の変更は他の Mac にも同期されます。
+
+## 音楽制作ツール
+
+- [Studio One 6](https://support.presonus.com/hc/en-us/articles/8847848511117-Studio-One-6-Installing-Studio-One-from-DMG-on-macOS) はライセンスに対応する公式 DMG から導入し、認証します。曲と音源は `~/Documents/Studio One` 配下の `Songs` と `Sound Sets` に復元します。
+- [Melodyne 5](https://helpcenter.celemony.com/M5/doc/melodyneEssential5/en/M5tour_InstallationActivation?env=live) は Celemony アカウントからインストーラを取得し、本体とプラグインを導入して認証します。
+- [IK Product Manager](https://ikmultimedia.com/pages/ik-product-manager) は個人用のセットアップで導入され、指定版より古い場合は更新されます。サインイン後に AmpliTube 5 と TONEX を導入し、認証します。
+- [MPD218 Editor](https://support.akaipro.com/en/support/solutions/articles/69000801286-akai-pro-mpd218-frequently-asked-questions) は MPD218 を登録した inMusic アカウントからダウンロードします。
