@@ -98,7 +98,9 @@ gh auth setup-git --hostname github.com
 
 普段は Vivaldi の設定画面で変更します。個人用セットアップで登録した LaunchAgent がログイン時と約5分ごとに Default プロファイルを読み、変更があれば [config.toml](config/vivaldi/config.toml) を更新します。ファイルは mise dot が GitHub に同期します。複数台から同時に保存すると、別の Mac の設定で置き換わる可能性があります。
 
-- 保存対象は[指定した外観・操作設定](config/tools/snapshot.go)、標準と異なるキーボードショートカット、[公開を許可したワークスペース](config/vivaldi/public.toml)の並び順と登録済み URL ルールです。名前と絵文字は公開用の値を使います。独自テーマ、特殊なキー表記、追加のワークスペースや URL は自動保存の対象外です。
+- 外観、テーマ、タブ、パネル、アドレスバーなどの設定は、インストール済みの Vivaldi の定義に沿って[設定の種類ごとに抽出](config/tools/capture.go)します。ショートカットは標準との差分を保存します。独自テーマは配色や数値設定などが対象で、背景画像やアイコン、Web パネルの内容は保存しません。
+- **新しいワークスペースの名前、絵文字、順序、URL ルールは事前登録なしで公開されます。** 前方一致、完全一致、部分一致の順序を保ちます。ユーザー情報、クエリ、フラグメント、パーセントエンコード、認証情報らしい文字列を含む URL はルールごと省きます。疑わしい名前は保存時に `Workspace` に置き換えます。検出には限界があるため、名前や URL のパスに秘密情報を含めないでください。
+- 履歴、Cookie、ログイン情報、開いているタブ、端末固有のファイルパスは収集しません。プロファイル全体を Git に登録しないでください。
 - CSS は従来通り [css/](config/vivaldi/css/) を直接編集します。生成される config.toml は次の保存時に上書きされます。
 - 新しい Mac では Vivaldi を初めて開く前に個人用セットアップを実行します。Default の Preferences が既にある場合、セットアップは自動復元を省略します。手動復元は保存項目を既存設定に適用し、未管理の項目は残します。
 - 自動保存の状態は `launchctl print gui/$(id -u)/local.vivaldi.snapshot` の `last exit code`（成功時は 0）で確認できます。既存の Mac に追加するときは `mise -E macos -E private run vivaldi:install-snapshot` を実行します。
@@ -164,7 +166,7 @@ yt-dlp --version
 | 共通のツールとアプリ、Dock の自動非表示、Finder の表示形式 | `~/.config/mise/config.toml` |
 | 自作アプリのバージョンと起動設定、macOS の電源設定、Dock と Finder の defaults | `~/.config/mise/config.macos.toml` |
 | 個人用のアプリとタスク | `~/.config/mise/config.private.toml` |
-| Vivaldi の外観、ワークスペース、ショートカット | Vivaldi の設定画面。公開対象は `~/.config/mise/vivaldi/public.toml` で管理 |
+| Vivaldi の外観、ワークスペース、ショートカット | Vivaldi の設定画面で変更すると自動保存 |
 | Ghostty、Rayvy、remap、Menu Bar Shelf | `mise dot paths` に表示される各アプリの設定ファイル |
 | プロジェクト固有の Python や Go | 各プロジェクトの `mise.toml` |
 | README、AGENTS.md、セットアップページ | macos の Git 作業ツリーにある `README.md`、`AGENTS.md`、`docs/` |
