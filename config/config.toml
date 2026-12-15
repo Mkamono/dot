@@ -60,7 +60,7 @@ gh = "latest"
 terraform = "latest"
 
 [tasks.readme]
-run = "gh repo read-file README.md --repo Mkamono/macos"
+run = "gh repo read-file README.md --repo Mkamono/dot"
 
 [tasks.init_miserc]
 run = '''

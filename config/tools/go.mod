@@ -1,4 +1,4 @@
-module github.com/Mkamono/macos/config/tools
+module github.com/Mkamono/dot/config/tools
 
 go 1.27.4
 
