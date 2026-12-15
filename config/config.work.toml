@@ -1,1 +1,11 @@
 # 仕事用 Mac にだけ追加するツール、アプリ、タスクをここに定義します。
+
+[tools]
+agy = "latest"
+cloud-sql-proxy = "latest"
+"go:github.com/Mkamono/asciinemaForLLM" = "latest"
+"go:github.com/go-delve/delve/cmd/dlv" = "latest"
+"npm:ccusage" = "latest"
+pnpm = "latest"
+task = "latest"
+watchexec = "latest"
