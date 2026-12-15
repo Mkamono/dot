@@ -57,9 +57,7 @@ setup() {
   fi
 
   local -a cmd
-  cmd=("$mise")
-  if [[ $profile == private ]]; then cmd+=(-E private); fi
-  cmd+=(bootstrap --adopt Mkamono/dot)
+  cmd=("$mise" -E "$profile" bootstrap --adopt Mkamono/dot)
   "${cmd[@]}" --dry-run
   if [[ $mode == --dry-run ]]; then return 0; fi
 
@@ -69,8 +67,7 @@ setup() {
     y|Y|yes|YES) ;;
     *) printf '構成の適用を中止しました。準備済みのツールは残ります。\n'; return 0 ;;
   esac
-  if [[ $profile == private ]]; then cmd+=(--save-env); fi
-  "${cmd[@]}"
+  "${cmd[@]}" --save-env
   printf '\n復元完了。Mac に再ログインして手動設定に進んでください。\nhttps://mkamono.github.io/dot/#after\n'
 }
 

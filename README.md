@@ -14,7 +14,7 @@
 | 選択 | 構成 | 導入するもの |
 | --- | --- | --- |
 | `1` | 個人用 | 共通構成に加えて [Tart、Tailscale、mas、yt-dlp、Vivaldi、Bitwarden などの個人用ツールとアプリ](config/config.private.toml) |
-| `2` | 仕事用 | [共通のツールとアプリ](config/config.toml)、[macOS 用の設定](config/config.macos.toml) |
+| `2` | 仕事用 | [共通のツールとアプリ](config/config.toml)、[macOS 用の設定](config/config.macos.toml)、[仕事用の設定](config/config.work.toml) |
 
 標準のターミナル（zsh）で次のコマンドを実行し、用途を選びます。`sudo` は付けません。[セットアップページ](https://mkamono.github.io/dot/)では、用途を指定したコマンドをコピーできます。
 
@@ -54,14 +54,14 @@ MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/dot --dry
 MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/dot --save-env
 ```
 
-**仕事用** — 個人用の構成が保存されていない Mac で実行します。
+**仕事用** — 個人用の構成が保存されていない Mac で実行します。`--save-env` で次回以降も `work` を使います。
 
 ```zsh
-MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/dot --dry-run
+MISE_AUTO_ENV=1 ~/.local/bin/mise -E work bootstrap --adopt Mkamono/dot --dry-run
 ```
 
 ```zsh
-MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/dot
+MISE_AUTO_ENV=1 ~/.local/bin/mise -E work bootstrap --adopt Mkamono/dot --save-env
 ```
 
 適用後は Mac に再ログインします。
@@ -69,6 +69,16 @@ MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/dot
 </details>
 
 ### 移行時の注意
+
+以前の仕事用セットアップで共通構成だけを導入した Mac では、同期後に次の手順で `work` を有効にできます。ホームディレクトリで `mise config ls` に `config.private.toml` が表示されず、`~/.config/mise/config.work.toml` が届いていることを確認してください。現在の構成にリポジトリの導入指定はないため、`--only repos` でアプリやツールを再インストールせずに選択を保存できます。
+
+```zsh
+cd ~
+mise -E work bootstrap --only repos --save-env
+mise config ls
+```
+
+その他の移行時の確認事項
 
 - 既存の設定と履歴をバックアップします。復元先のファイルと内容が異なる場合や、手動で移行したアプリを mise が管理できない場合は、復元が止まることがあります。上書きする前に差分を確認してください。
 - 旧構成では `~/.config/mise.toml` の `XDG_CONFIG_HOME` と `~/.zprofile` の Homebrew 版 mise の起動設定を確認し、不要になった指定だけを外します。
@@ -139,7 +149,7 @@ gcloud --version
 
 | 確認対象 | 期待する結果 |
 | --- | --- |
-| mise | `~/.local/bin/mise` が使われ、`config.macos.toml` が読み込まれる。個人用では `config.private.toml` も表示される |
+| mise | `~/.local/bin/mise` が使われ、`config.macos.toml` が読み込まれる。個人用では `config.private.toml`、仕事用では `config.work.toml` も表示される |
 | bootstrap | どちらの `--missing` にも未適用項目が残っていない。電源設定は `settings status` で確認できる |
 | mise dot | 同期の競合、エラー、自動監視の警告がない |
 | 開発ツール | Go は latest、Node.js は LTS、Python は 3.14 系。gcloud もバージョンが表示される |
@@ -166,6 +176,7 @@ gcloud --version
 | 共通のツールとアプリ、Dock の自動非表示、Finder の表示形式 | `~/.config/mise/config.toml` |
 | 自作アプリのバージョンと起動設定、macOS の電源設定、Dock と Finder の defaults | `~/.config/mise/config.macos.toml` |
 | 個人用のツール、アプリとタスク | `~/.config/mise/config.private.toml` |
+| 仕事用のツール、アプリとタスク | `~/.config/mise/config.work.toml` |
 | Vivaldi の外観、ワークスペース、ショートカット | Vivaldi の設定画面で変更すると自動保存 |
 | Rayvy、remap、Menu Bar Shelf | `mise dot paths` に表示される各アプリの設定ファイル |
 | プロジェクト固有の Python や Go | 各プロジェクトの `mise.toml` |

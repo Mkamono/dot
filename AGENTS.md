@@ -6,7 +6,7 @@
 
 | 依頼 | 編集先と手順 |
 | --- | --- |
-| Mac の設定変更 | 対象 Mac で `mise config ls`、`mise dot paths`、`mise dot status` を確認する。[追跡中の実ファイル](README.md#編集先を選ぶ)を編集し、共通・macOS 固有・個人用の区分を保つ。 |
+| Mac の設定変更 | 対象 Mac で `mise config ls`、`mise dot paths`、`mise dot status` を確認する。[追跡中の実ファイル](README.md#編集先を選ぶ)を編集し、共通・macOS 固有・個人用・仕事用の区分を保つ。 |
 | 自作アプリの更新 | [自作アプリの更新](README.md#自作アプリの更新)に従う。公開済みの版ならタグ作成は不要。ZIP を検証し、対象の `version` と `sha256` を一緒に更新する。 |
 | README、AGENTS.md、セットアップページの変更 | Git 作業ツリーで `git status --short --branch` を確認し、対象ファイルを編集する。セットアップページは `docs/` にある。 |
 
