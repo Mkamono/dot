@@ -2,6 +2,7 @@
 
 [tools]
 agy = "latest"
+biome = "latest"
 cloud-sql-proxy = "latest"
 "go:github.com/Mkamono/asciinemaForLLM" = "latest"
 "go:github.com/go-delve/delve/cmd/dlv" = "latest"
