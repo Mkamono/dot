@@ -3,7 +3,6 @@ go = "latest"
 gcloud = "latest"
 node = "lts"
 python = "3.14"
-yt-dlp = "latest"
 
 [bootstrap.hooks]
 post-packages = '"$HOME/.local/bin/mise" exec go@latest -- go -C "$HOME/.config/mise/tools" run . post-packages'
@@ -33,19 +32,8 @@ TF_CLI_ARGS_plan = "--parallelism=50"
 TF_CLI_ARGS_apply = "--parallelism=50"
 
 [bootstrap.packages]
-"brew:mas" = "latest"
-"brew-cask:aside" = "latest"
 "brew-cask:chatgpt" = { adopt = true }
-"brew-cask:google-chrome" = "latest"
 "brew-cask:google-japanese-ime" = "latest"
-"brew-cask:tailscale-app" = "latest"
-
-[bootstrap.packages."macos-app:tart"]
-version = "2.42.0"
-url = "https://github.com/openai/tart/releases/download/{{version}}/tart.tar.gz"
-sha256 = "a95dda214b5f676298430d665a8174992e6b300dd20c653385b60481ae819ddf"
-artifact = "tart.app"
-os = "macos/arm64"
 
 [bootstrap.packages."macos-app:rayvy"]
 version = "0.15.0"
@@ -91,13 +79,6 @@ run_at_load = true
 [bootstrap.user]
 login_shell = "/bin/zsh"
 
-[dotfiles."~/.local/bin/tart"]
-permissions = "0755"
-content = '''
-#!/bin/sh
-exec /Applications/tart.app/Contents/MacOS/tart "$@"
-'''
-
 [dotfiles."~/.zshrc/activate"]
 block = '''
 export MISE_AUTO_ENV=1
@@ -105,10 +86,6 @@ typeset -U path
 path=("$HOME/.local/bin" /opt/homebrew/bin /opt/homebrew/sbin "${path[@]}")
 eval "$("$HOME/.local/bin/mise" activate zsh)"
 '''
-
-[tasks."install:app-store"]
-description = "App StoreからLINEとPrime Videoを導入"
-run = "mas install 539883307 545519333"
 
 # Dock pins are local to each Mac.
 [bootstrap.macos.defaults."com.apple.dock"]

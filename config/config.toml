@@ -53,7 +53,6 @@ path = ["243"]
 value = { enabled = true, value = { parameters = [65535, 125, 8650752], type = "standard" } }
 
 [tools]
-bottom = "latest"
 claude = "latest"
 codex = "latest"
 gh = "latest"

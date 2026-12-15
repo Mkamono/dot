@@ -1,11 +1,38 @@
+[tools]
+yt-dlp = "latest"
+
 [bootstrap.packages]
+"brew:mas" = "latest"
 "brew-cask:bitwarden" = "latest"
 "brew-cask:brave-browser" = "latest"
 "brew-cask:discord" = "latest"
 "brew-cask:google-drive" = "latest"
 "brew-cask:spotify" = "latest"
+"brew-cask:tailscale-app" = "latest"
 "brew-cask:vivaldi" = "latest"
 "brew-cask:zen" = "latest"
+
+[bootstrap.packages."macos-app:tart"]
+version = "2.42.0"
+url = "https://github.com/openai/tart/releases/download/{{version}}/tart.tar.gz"
+sha256 = "a95dda214b5f676298430d665a8174992e6b300dd20c653385b60481ae819ddf"
+artifact = "tart.app"
+os = "macos/arm64"
+
+[dotfiles."~/.local/bin/tart"]
+permissions = "0755"
+content = '''
+#!/bin/sh
+exec /Applications/tart.app/Contents/MacOS/tart "$@"
+'''
+
+[tasks."install:app-store"]
+description = "App StoreからLINEとPrime Videoを導入"
+run = "mas install 539883307 545519333"
+
+[tasks."install:melissa"]
+description = "macOSに公式インストーラからMelissaを導入"
+run = '/bin/bash "$HOME/.config/mise/tools/install-melissa.sh"'
 
 [bootstrap.hooks]
 # IK Multimedia only serves the installer when the request includes a Referer.
