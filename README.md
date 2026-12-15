@@ -88,7 +88,8 @@ mise config ls
 
 ### Mac ごとに設定する項目
 
-- [ ] 「システム設定」→「プライバシーとセキュリティ」→「アクセシビリティ」で Rayvy、remap、Menu Bar Shelf を許可する。
+- [ ] 「システム設定」→「プライバシーとセキュリティ」→「アクセシビリティ」で Rayvy、remap、Menu Bar Shelf、Koe を許可する。
+- [ ] Koe のモデル準備後に ⌃⌥V を押し、マイクを許可する。
 - [ ] Menu Bar Shelf がアイコンを取得できるよう、画面収録も許可する。
 - [ ] Google 日本語入力を入力ソースに追加する。
 - [ ] Git のユーザー名とメールアドレスを設定し、よく使うアプリを Dock に固定する。
@@ -160,6 +161,7 @@ gcloud --version
 - **Rayvy** — 個人用では ⌥B で Zen が開きます。⌘⇧V でクリップボード履歴が開き、⌥＋矢印キーでウインドウを配置できます。
 - **remap** — 設定したとおりにキーが変換されます。
 - **Menu Bar Shelf** — メニューバーのアイコンを折りたたみ、別バーに表示できます。
+- **Koe** — 入力欄で ⌃⌥V を押して話すと文字が表示され、再度押すと確定します。初回のみ実行環境とモデルをダウンロードします。
 - **Finder** — 指定した順序で項目が並びます。
 - **Arrove Duo（個人用）** — 利用する場合は Dock から起動し、Tailscale 経由で接続できます。
 
@@ -215,6 +217,7 @@ README やセットアップページの変更は通常の Git 操作で反映�
 | 配布元 | パッケージ名 | 設定ファイル（`~/.config/mise/` 配下） |
 | --- | --- | --- |
 | [Rayvy](https://github.com/Mkamono/rayvy/releases) | `macos-app:rayvy` | `config.macos.toml` |
+| [Koe](https://github.com/Mkamono/koe/releases) | `macos-app:koe` | `config.macos.toml` |
 | [Pulse](https://github.com/Mkamono/pulse/releases) | `macos-app:pulse` | `config.macos.toml` |
 | [remap](https://github.com/Mkamono/remap/releases) | `macos-app:remap` | `config.macos.toml` |
 | [Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf/releases) | `macos-app:menu-bar-shelf` | `config.macos.toml` |
@@ -262,7 +265,7 @@ mise run app:update rayvy
 mise run app:update-all
 ```
 
-個別更新には `rayvy`、`remap`、`menu-bar-shelf`、`pulse` を指定できます。
+個別更新には `rayvy`、`remap`、`menu-bar-shelf`、`pulse`、`koe` を指定できます。
 通常の `mise bootstrap` でもパッケージ導入後に[共通署名処理](config/tools/apps.go)が動きます。
 `packages apply` 単体では署名処理を通らないため、個別更新には上のタスクを使います。
 
