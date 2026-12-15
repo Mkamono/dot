@@ -138,6 +138,10 @@ NSAutomaticPeriodSubstitutionEnabled = true
 "com.apple.swipescrolldirection" = true
 AppleScrollerPagingBehavior = true
 
+# Use Koe for dictation.
+[bootstrap.macos.defaults."com.apple.assistant.support"]
+"Dictation Enabled" = false
+
 [bootstrap.macos.defaults."com.apple.HIToolbox"]
 AppleFnUsageType = 0
 
@@ -261,7 +265,7 @@ key = "AppleSymbolicHotKeys"
 path = ["121", "enabled"]
 value = false
 
-# Reserve double Control for Koe. Keep the dedicated Dictation key available.
+# Reserve double Control for Koe.
 [[bootstrap.macos.defaults_entries]]
 domain = "com.apple.symbolichotkeys"
 key = "AppleSymbolicHotKeys"
