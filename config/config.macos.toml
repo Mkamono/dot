@@ -265,12 +265,13 @@ key = "AppleSymbolicHotKeys"
 path = ["121", "enabled"]
 value = false
 
-# Reserve double Control for Koe.
+# Reserve double Control for Koe. macOS ignores enabled = false for this
+# shortcut and has no "off" choice, so move it to the 🎤 key.
 [[bootstrap.macos.defaults_entries]]
 domain = "com.apple.symbolichotkeys"
 key = "AppleSymbolicHotKeys"
-path = ["164", "enabled"]
-value = false
+path = ["164"]
+value = { enabled = false, value = { type = "standard", parameters = [65535, 65535, 0] } }
 
 [bootstrap.settings.macos.power]
 lowpowermode = 0
