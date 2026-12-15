@@ -5,7 +5,10 @@
 
 [dotfiles."~/.config/rayvy/config.toml"]
 mode = "track"
-variants = [{ profile = "private" }, { default = true }]
+
+[dotfiles."~/.config/rayvy/auto-quit.local.toml"]
+mode = "track"
+variants = [{ profile = "private" }]
 
 [history]
 exclude = ["~/.config/mise/miserc.toml"]

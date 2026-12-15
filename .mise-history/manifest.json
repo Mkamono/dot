@@ -20,7 +20,7 @@
       ]
     },
     {
-      "path": "home/.config/rayvy/config.toml",
+      "path": "home/.config/rayvy/auto-quit.local.toml",
       "autosave": true,
       "encrypt": false,
       "variants": [
@@ -28,13 +28,14 @@
           "os": [],
           "profile": "private",
           "default": false
-        },
-        {
-          "os": [],
-          "profile": null,
-          "default": true
         }
       ]
+    },
+    {
+      "path": "home/.config/rayvy/config.toml",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
     },
     {
       "path": "home/.config/remap/config.json",
