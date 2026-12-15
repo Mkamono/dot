@@ -1,5 +1,6 @@
 [dotfiles]
 "~/.config/menu-bar-shelf/config.json" = { mode = "track", variants = [{ profile = "private" }] }
+"~/.config/git" = { mode = "track" }
 "~/.config/mise" = { mode = "track" }
 "~/.config/remap/config.json" = { mode = "track" }
 
