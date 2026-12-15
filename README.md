@@ -229,9 +229,11 @@ README やセットアップページの変更は通常の Git 操作で反映�
 <details>
 <summary>新しいバージョンを公開する場合</summary>
 
-アプリのリポジトリで、テスト済みのコミットに未使用の `vX.Y.Z` タグを付け、そのタグを push します。`.github/workflows/release.yml` が ZIP と SHA-256 を GitHub Releases に公開し、アプリ側の `main` にある `mise.example.toml` を更新します。
+**Koe** は、この Mac が使えるときにアプリのリポジトリで `scripts/release.sh --publish` を実行します。この Mac が使えないときは、タグを push して GitHub ホストのワークフローを手動実行します。タグの push だけでは公開されません。詳しくは [Koe のリリース手順](https://github.com/Mkamono/koe#リリース) を参照してください。
 
-ワークフローが成功したら、公開された ZIP と `.sha256` をダウンロードします。dot 側で使うバージョンは次の手順で指定します。
+**その他のアプリ** は、テスト済みのコミットに未使用の `vX.Y.Z` タグを付け、そのタグを push します。`.github/workflows/release.yml` が ZIP と SHA-256 を GitHub Releases に公開し、アプリ側の `main` にある `mise.example.toml` を更新します。
+
+公開後に ZIP と `.sha256` をダウンロードし、次の手順で dot 側のバージョンを指定します。
 
 </details>
 
