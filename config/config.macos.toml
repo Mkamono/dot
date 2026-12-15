@@ -46,6 +46,18 @@ os = "macos/arm64"
 program = "/Applications/Rayvy.app/Contents/MacOS/Rayvy"
 run_at_load = true
 
+[bootstrap.packages."macos-app:koe"]
+version = "0.6.1"
+url = "https://github.com/Mkamono/koe/releases/download/v{{version}}/Koe-{{version}}-arm64.zip"
+sha256 = "3ea4f65440c5e542be669c5ae88ccf4f3d114d806ed331dbf8f8378d2ce7b9f5"
+artifact = "Koe.app"
+os = "macos/arm64"
+
+[bootstrap.macos.launchd.agents.koe]
+program = "/Applications/Koe.app/Contents/MacOS/Koe"
+run_at_load = true
+process_type = "Interactive"
+
 [bootstrap.packages."macos-app:remap"]
 version = "0.3.3"
 url = "https://github.com/Mkamono/remap/releases/download/v{{version}}/remap-{{version}}-arm64.zip"

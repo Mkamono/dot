@@ -16,7 +16,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-var ids = map[string]string{"rayvy": "dev.rayvy.Rayvy", "remap": "com.local.remap", "pulse": "com.mkamono.Pulse", "menu-bar-shelf": "local.macos.MenuBarShelf.Standalone"}
+var ids = map[string]string{"koe": "com.mkamono.Koe", "rayvy": "dev.rayvy.Rayvy", "remap": "com.local.remap", "pulse": "com.mkamono.Pulse", "menu-bar-shelf": "local.macos.MenuBarShelf.Standalone"}
 
 func appNames() []string { return slices.Sorted(maps.Keys(ids)) }
 

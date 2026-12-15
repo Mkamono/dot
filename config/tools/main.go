@@ -48,7 +48,7 @@ func dispatch(args []string) error {
 		return sign(args[1], path, key)
 	case "update":
 		if len(args) != 2 || ids[args[1]] == "" {
-			return errors.New("app:update <rayvy|remap|pulse|menu-bar-shelf>")
+			return errors.New("app:update <rayvy|remap|pulse|menu-bar-shelf|koe>")
 		}
 		return update(args[1:], true)
 	case "update-all", "post-packages":
