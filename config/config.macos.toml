@@ -47,9 +47,9 @@ program = "/Applications/Rayvy.app/Contents/MacOS/Rayvy"
 run_at_load = true
 
 [bootstrap.packages."macos-app:koe"]
-version = "0.6.3"
+version = "0.8.0"
 url = "https://github.com/Mkamono/koe/releases/download/v{{version}}/Koe-{{version}}-arm64.zip"
-sha256 = "90116cf4a60176fb9936100cbcc1bb88ca395d9522505a8a4fc400215abbfb16"
+sha256 = "6212dc2d279e84f5e46f3f61f7073e107ee995082cca6ffee00d4fecaa9d841d"
 artifact = "Koe.app"
 os = "macos/arm64"
 
@@ -259,6 +259,13 @@ value = false
 domain = "com.apple.symbolichotkeys"
 key = "AppleSymbolicHotKeys"
 path = ["121", "enabled"]
+value = false
+
+# Reserve double Control for Koe. Keep the dedicated Dictation key available.
+[[bootstrap.macos.defaults_entries]]
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["164", "enabled"]
 value = false
 
 [bootstrap.settings.macos.power]
