@@ -96,6 +96,8 @@ largesize = 64
 show-recents = false
 mineffect = "scale"
 wvous-br-corner = 1
+minimize-to-application = true
+mru-spaces = false
 
 [bootstrap.macos.defaults."com.apple.finder"]
 CreateDesktop = false
@@ -103,12 +105,11 @@ AppleShowAllExtensions = true
 FXEnableExtensionChangeWarning = false
 FXDefaultSearchScope = "SCev"
 NewWindowTarget = "PfAF"
-ShowHardDrivesOnDesktop = true
-ShowExternalHardDrivesOnDesktop = true
 
 [bootstrap.macos.defaults."com.apple.WindowManager"]
 HideDesktop = true
 EnableStandardClickToShowDesktop = false
+EnableTiledWindowMargins = false
 
 [bootstrap.macos.defaults."NSGlobalDomain"]
 AppleInterfaceStyle = "Dark"
@@ -123,10 +124,15 @@ NSAutomaticPeriodSubstitutionEnabled = true
 "com.apple.mouse.scaling" = 3.0
 "com.apple.trackpad.scaling" = 3.0
 "com.apple.swipescrolldirection" = true
+AppleScrollerPagingBehavior = true
+
+[bootstrap.macos.defaults."com.apple.HIToolbox"]
+AppleFnUsageType = 0
 
 [bootstrap.macos.defaults."com.apple.AppleMultitouchTrackpad"]
 Clicking = true
 Dragging = true
+FirstClickThreshold = 0
 TrackpadThreeFingerDrag = false
 
 [bootstrap.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
