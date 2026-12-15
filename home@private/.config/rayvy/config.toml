@@ -1,7 +1,7 @@
 [auto_quit]
 'app.zen-browser.zen' = 1800
 'com.apple.ActivityMonitor' = 60
-'com.apple.Terminal' = 600
+'com.apple.Terminal' = 180
 'com.apple.systempreferences' = 300
 'com.mkamono.Pulse' = 300
 'com.spotify.client' = 180
@@ -9,6 +9,7 @@
 
 [auto_quit_playback]
 'com.apple.ActivityMonitor' = false
+'com.apple.Terminal' = false
 
 [clipboard]
 enabled = true
