@@ -53,7 +53,7 @@ label:has(:checked){color:#71788b;text-decoration:line-through}
 <button data-profile="private" aria-pressed="true">個人用 Mac</button>
 <button data-profile="work" aria-pressed="false">仕事用 Mac</button>
 </nav>
-<p id="detail" aria-live="polite">共通構成に Bitwarden、Brave、Discord、Google Drive、Spotify、Zen、IK Product Manager を追加します。</p>
+<p id="detail" aria-live="polite">共通構成に Bitwarden、Brave、Discord、Google Drive、Spotify、Vivaldi、Zen、IK Product Manager、Tailscale、Tart、mas、yt-dlp を追加します。</p>
 <div class="terminal">
 <div class="row"><span>ターミナルに貼り付けて実行</span><button id="copy" aria-live="polite">コピー</button></div>
 <code id="command">curl -fsSL https://mkamono.github.io/dot/setup | bash -s -- private</code>
@@ -66,7 +66,7 @@ label:has(:checked){color:#71788b;text-decoration:line-through}
 <label><input type="checkbox">Mac に再ログインし、新しいターミナルを開く</label>
 <label><input type="checkbox">Rayvy、remap、Menu Bar Shelf にアクセシビリティを許可し、Menu Bar Shelf に画面収録も許可する</label>
 <label><input type="checkbox">Google 日本語入力を入力ソースに追加する</label>
-<label><input type="checkbox">ブラウザと Tailscale など、利用するサービスにログインする</label>
+<label><input type="checkbox">利用するサービスにログインする（Tailscale は個人用のみ）</label>
 <label><input type="checkbox">Git の名前とメールアドレスを設定し、同期する場合は GitHub CLI で認証する</label>
 <label><input type="checkbox">README に沿ってツールのバージョンとショートカットを確認する</label>
 <small>チェック状態はこのブラウザに保存されます。<a href="https://github.com/Mkamono/dot#復元後の手動設定">認証手順と確認コマンド ↗</a></small>
@@ -86,7 +86,7 @@ for (const button of profiles) {
     const profile = button.dataset.profile
     command.textContent = prefix + profile
     detail.textContent = profile === 'private' ? personal :
-      '共通構成のみを導入します。ブラウザは Aside と Google Chrome、Option+B で開くのは Aside です。'
+      '共通の開発ツール、Slack、MeetingBar、Google 日本語入力、自作アプリなどを導入します。'
     copy.textContent = 'コピー'
   }
 }

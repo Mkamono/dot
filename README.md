@@ -13,7 +13,7 @@
 
 | 選択 | 構成 | 導入するもの |
 | --- | --- | --- |
-| `1` | 個人用 | 共通構成に加えて [Vivaldi、Bitwarden などの個人用アプリ](config/config.private.toml) |
+| `1` | 個人用 | 共通構成に加えて [Tart、Tailscale、mas、yt-dlp、Vivaldi、Bitwarden などの個人用ツールとアプリ](config/config.private.toml) |
 | `2` | 仕事用 | [共通のツールとアプリ](config/config.toml)、[macOS 用の設定](config/config.macos.toml) |
 
 標準のターミナル（zsh）で次のコマンドを実行し、用途を選びます。`sudo` は付けません。[セットアップページ](https://mkamono.github.io/dot/)では、用途を指定したコマンドをコピーできます。
@@ -82,7 +82,7 @@ MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/dot
 - [ ] Menu Bar Shelf がアイコンを取得できるよう、画面収録も許可する。
 - [ ] Google 日本語入力を入力ソースに追加する。
 - [ ] Git のユーザー名とメールアドレスを設定し、よく使うアプリを Dock に固定する。
-- [ ] Tailscale など利用するサービスにサインインする。Arrove Duo を使う場合は `dev-vm` リポジトリの手順で Dock 用アプリを作成する。
+- [ ] 個人用では Tailscaleにサインインする。Arrove Duo を使う場合は `dev-vm` リポジトリの手順で Dock 用アプリを作成する。
 - [ ] 対応機種では[充電上限を 80% に設定する](https://support.apple.com/ja-jp/102338)。
 
 ### GitHub に設定を書き戻す場合
@@ -112,7 +112,7 @@ gh auth setup-git --hostname github.com
 3. 拡張機能の「設定」→「アカウントのセキュリティ」でデスクトップとのロック解除の同期を有効にし、連携を許可します。
 4. 本体を起動したまま拡張機能をロックし、Touch ID で解除できるか確認します。[Bitwarden の公式手順](https://bitwarden.com/help/biometrics/)
 
-### 必要に応じて追加するアプリ
+### 必要に応じて追加するアプリ（個人用）
 
 | アプリ | 手順 |
 | --- | --- |
@@ -135,7 +135,6 @@ node --version
 go version
 python --version
 gcloud --version
-yt-dlp --version
 ```
 
 | 確認対象 | 期待する結果 |
@@ -143,15 +142,16 @@ yt-dlp --version
 | mise | `~/.local/bin/mise` が使われ、`config.macos.toml` が読み込まれる。個人用では `config.private.toml` も表示される |
 | bootstrap | どちらの `--missing` にも未適用項目が残っていない。電源設定は `settings status` で確認できる |
 | mise dot | 同期の競合、エラー、自動監視の警告がない |
-| 開発ツール | Go は latest、Node.js は LTS、Python は 3.14 系。gcloud と yt-dlp もバージョンが表示される |
+| 開発ツール | Go は latest、Node.js は LTS、Python は 3.14 系。gcloud もバージョンが表示される |
+| 個人用のみ | `yt-dlp --version`、`tart --version`、`mas version` で各バージョンを確認する |
 
 ### アプリの動作確認
 
-- **Rayvy** — ⌥B で個人用は Zen、仕事用は Aside が開きます。⌘⇧V でクリップボード履歴が開き、⌥＋矢印キーでウインドウを配置できます。
+- **Rayvy** — 個人用では ⌥B で Zen が開きます。⌘⇧V でクリップボード履歴が開き、⌥＋矢印キーでウインドウを配置できます。
 - **remap** — 設定したとおりにキーが変換されます。
 - **Menu Bar Shelf** — メニューバーのアイコンを折りたたみ、別バーに表示できます。
 - **Finder** — 指定した順序で項目が並びます。
-- **Arrove Duo** — 利用する場合は Dock から起動し、Tailscale 経由で接続できます。
+- **Arrove Duo（個人用）** — 利用する場合は Dock から起動し、Tailscale 経由で接続できます。
 
 ## 設定の変更と同期
 
@@ -165,7 +165,7 @@ yt-dlp --version
 | --- | --- |
 | 共通のツールとアプリ、Dock の自動非表示、Finder の表示形式 | `~/.config/mise/config.toml` |
 | 自作アプリのバージョンと起動設定、macOS の電源設定、Dock と Finder の defaults | `~/.config/mise/config.macos.toml` |
-| 個人用のアプリとタスク | `~/.config/mise/config.private.toml` |
+| 個人用のツール、アプリとタスク | `~/.config/mise/config.private.toml` |
 | Vivaldi の外観、ワークスペース、ショートカット | Vivaldi の設定画面で変更すると自動保存 |
 | Rayvy、remap、Menu Bar Shelf | `mise dot paths` に表示される各アプリの設定ファイル |
 | プロジェクト固有の Python や Go | 各プロジェクトの `mise.toml` |

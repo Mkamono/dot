@@ -12,9 +12,5 @@ bundle_id = 'com.apple.Terminal'
 key = 'option+t'
 
 [[hotkeys]]
-bundle_id = 'at.studio.AsideBrowser'
-key = 'option+b'
-
-[[hotkeys]]
 bundle_id = 'com.apple.systempreferences'
 key = 'option+i'
