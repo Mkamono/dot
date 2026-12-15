@@ -228,17 +228,25 @@ README やセットアップページの変更は通常の Git 操作で反映�
 
 **自作ツール共通の公開方針** — この Mac で作業するときは、ローカルでテスト、ビルド、配布ファイルの検証を行い、この Mac から GitHub Releases に公開します。Mac が使えないときは GitHub ホストのランナーで公開します。この Mac はセルフホステッドランナーに登録しません。
 
-公開前に対象リポジトリの README とリリース用ワークフローを確認します。タグの push で自動公開されるツールは、ローカル公開に移行するまで既存の自動公開を使います。同じ版を両方から公開しないでください。
+公開前に対象リポジトリの README と CI の結果を確認します。以下の5つのアプリは、タグを push しただけでは公開されません。同じ版をローカルと GitHub Actions の両方から公開しないでください。
 
 <details>
 <summary>アプリごとの公開方法</summary>
 
-| アプリ | この Mac で作業するとき | この Mac が使えないとき |
-| --- | --- | --- |
-| [Koe](https://github.com/Mkamono/koe#リリース) | `scripts/release.sh --publish` でテストから公開まで実行 | タグを push し、そのタグを指定して GitHub Actions を手動実行 |
-| Rayvy、Pulse、remap、Menu Bar Shelf | タグの push で GitHub Actions が自動公開 | 同左 |
+各リポジトリで `scripts/release.sh --dry-run` を実行すると、公開せずにビルドと検証ができます。公開するときは最新の main で次のコマンドを実行します。`X.Y.Z` は新しいバージョンに置き換えてください。
 
-自動公開のアプリでは、テスト済みのコミットに未使用の `vX.Y.Z` タグを付けて push します。`.github/workflows/release.yml` が ZIP と SHA-256 を公開し、アプリ側の `main` にある `mise.example.toml` を更新します。
+| アプリ | この Mac から公開するコマンド | バージョンの指定方法 |
+| --- | --- | --- |
+| [Koe](https://github.com/Mkamono/koe#リリース) | `scripts/release.sh --publish` | 事前に `Resources/Info.plist` のバージョンとビルド番号を更新 |
+| [Rayvy](https://github.com/Mkamono/rayvy#リリース)、[Pulse](https://github.com/Mkamono/pulse#リリース)、[remap](https://github.com/Mkamono/remap#リリース)、[Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf#リリース) | `scripts/release.sh --publish X.Y.Z` | 引数で指定。公開後に各リポジトリの `mise.example.toml` も更新 |
+
+この Mac が使えないときは、対象リポジトリの最新の main から次の手順で公開します。
+
+```sh
+tag=vX.Y.Z
+git push origin "HEAD:refs/tags/$tag"
+gh workflow run release.yml --ref "$tag"
+```
 
 公開方法にかかわらず、CI の結果を確認し、公開された ZIP と `.sha256` をダウンロードして次の手順に進みます。
 
