@@ -226,14 +226,21 @@ README やセットアップページの変更は通常の Git 操作で反映�
 
 公開済みのバージョンを使う場合は、配布元から対象の arm64 用 ZIP と対応する `.sha256` ファイルをダウンロードします。
 
+**自作ツール共通の公開方針** — この Mac で作業するときは、ローカルでテスト、ビルド、配布ファイルの検証を行い、この Mac から GitHub Releases に公開します。Mac が使えないときは GitHub ホストのランナーで公開します。この Mac はセルフホステッドランナーに登録しません。
+
+公開前に対象リポジトリの README とリリース用ワークフローを確認します。タグの push で自動公開されるツールは、ローカル公開に移行するまで既存の自動公開を使います。同じ版を両方から公開しないでください。
+
 <details>
-<summary>新しいバージョンを公開する場合</summary>
+<summary>アプリごとの公開方法</summary>
 
-**Koe** は、この Mac が使えるときにアプリのリポジトリで `scripts/release.sh --publish` を実行します。この Mac が使えないときは、タグを push して GitHub ホストのワークフローを手動実行します。タグの push だけでは公開されません。詳しくは [Koe のリリース手順](https://github.com/Mkamono/koe#リリース) を参照してください。
+| アプリ | この Mac で作業するとき | この Mac が使えないとき |
+| --- | --- | --- |
+| [Koe](https://github.com/Mkamono/koe#リリース) | `scripts/release.sh --publish` でテストから公開まで実行 | タグを push し、そのタグを指定して GitHub Actions を手動実行 |
+| Rayvy、Pulse、remap、Menu Bar Shelf | タグの push で GitHub Actions が自動公開 | 同左 |
 
-**その他のアプリ** は、テスト済みのコミットに未使用の `vX.Y.Z` タグを付け、そのタグを push します。`.github/workflows/release.yml` が ZIP と SHA-256 を GitHub Releases に公開し、アプリ側の `main` にある `mise.example.toml` を更新します。
+自動公開のアプリでは、テスト済みのコミットに未使用の `vX.Y.Z` タグを付けて push します。`.github/workflows/release.yml` が ZIP と SHA-256 を公開し、アプリ側の `main` にある `mise.example.toml` を更新します。
 
-公開後に ZIP と `.sha256` をダウンロードし、次の手順で dot 側のバージョンを指定します。
+公開方法にかかわらず、CI の結果を確認し、公開された ZIP と `.sha256` をダウンロードして次の手順に進みます。
 
 </details>
 
