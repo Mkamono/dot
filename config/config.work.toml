@@ -9,3 +9,9 @@ cloud-sql-proxy = "latest"
 pnpm = "latest"
 task = "latest"
 watchexec = "latest"
+
+[bootstrap.packages]
+"brew-cask:aside" = "latest"
+"brew-cask:bitwarden" = "latest"
+"brew-cask:cuadriver" = "latest"
+"brew-cask:notion" = "latest"
