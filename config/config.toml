@@ -6,7 +6,7 @@
 [dotfiles."~/.config/rayvy/config.toml"]
 mode = "track"
 
-[dotfiles."~/.config/rayvy/auto-quit.local.toml"]
+[dotfiles."~/.config/rayvy/auto-quit.toml"]
 mode = "track"
 variants = [{ profile = "private" }]
 

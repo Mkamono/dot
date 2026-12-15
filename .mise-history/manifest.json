@@ -20,7 +20,7 @@
       ]
     },
     {
-      "path": "home/.config/rayvy/auto-quit.local.toml",
+      "path": "home/.config/rayvy/auto-quit.toml",
       "autosave": true,
       "encrypt": false,
       "variants": [
@@ -49,6 +49,7 @@
   ],
   "recipients": [],
   "permissions": {
-    "home@private/.config/menu-bar-shelf/config.json": 384
+    "home@private/.config/menu-bar-shelf/config.json": 384,
+    "home@private/.config/rayvy/auto-quit.toml": 384
   }
 }
