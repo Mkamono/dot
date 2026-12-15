@@ -16,10 +16,10 @@
 | `1` | 個人用 | 共通構成に加えて [Vivaldi、Bitwarden などの個人用アプリ](config/config.private.toml) |
 | `2` | 仕事用 | [共通のツールとアプリ](config/config.toml)、[macOS 用の設定](config/config.macos.toml) |
 
-標準のターミナル（zsh）で次のコマンドを実行し、用途を選びます。`sudo` は付けません。[セットアップページ](https://mkamono.github.io/macos/)では、用途を指定したコマンドをコピーできます。
+標準のターミナル（zsh）で次のコマンドを実行し、用途を選びます。`sudo` は付けません。[セットアップページ](https://mkamono.github.io/dot/)では、用途を指定したコマンドをコピーできます。
 
 ```zsh
-curl -fsSL https://mkamono.github.io/macos/setup | bash
+curl -fsSL https://mkamono.github.io/dot/setup | bash
 ```
 
 1. [セットアップスクリプト](docs/setup)が mise、Xcode Command Line Tools、Homebrew を準備します。管理者パスワードを求められる場合があります。
@@ -47,21 +47,21 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 **個人用** — `--save-env` で次回以降も `private` を使います。
 
 ```zsh
-MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/macos --dry-run
+MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/dot --dry-run
 ```
 
 ```zsh
-MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/macos --save-env
+MISE_AUTO_ENV=1 ~/.local/bin/mise -E private bootstrap --adopt Mkamono/dot --save-env
 ```
 
 **仕事用** — 個人用の構成が保存されていない Mac で実行します。
 
 ```zsh
-MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/macos --dry-run
+MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/dot --dry-run
 ```
 
 ```zsh
-MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/macos
+MISE_AUTO_ENV=1 ~/.local/bin/mise bootstrap --adopt Mkamono/dot
 ```
 
 適用後は Mac に再ログインします。
@@ -169,13 +169,13 @@ yt-dlp --version
 | Vivaldi の外観、ワークスペース、ショートカット | Vivaldi の設定画面で変更すると自動保存 |
 | Rayvy、remap、Menu Bar Shelf | `mise dot paths` に表示される各アプリの設定ファイル |
 | プロジェクト固有の Python や Go | 各プロジェクトの `mise.toml` |
-| README、AGENTS.md、セットアップページ | macos の Git 作業ツリーにある `README.md`、`AGENTS.md`、`docs/` |
+| README、AGENTS.md、セットアップページ | dot の Git 作業ツリーにある `README.md`、`AGENTS.md`、`docs/` |
 
 ### 同期を確認する
 
-1. 編集前に `mise dot status` で接続先が `Mkamono/macos`、ブランチが `main`、モードが `sync` であることを確認します。
+1. 編集前に `mise dot status` で接続先が `Mkamono/dot`、ブランチが `main`、モードが `sync` であることを確認します。
 2. `mise dot paths` で `track` と表示された実ファイルを編集します。除外されたファイルは同期されません。
-3. `mise dot status` の最新チェックポイントで変更が記録されたことを確認します。送信時刻は `Last published`、公開された差分は [main の履歴](https://github.com/Mkamono/macos/commits/main/)で確認できます。
+3. `mise dot status` の最新チェックポイントで変更が記録されたことを確認します。送信時刻は `Last published`、公開された差分は [main の履歴](https://github.com/Mkamono/dot/commits/main/)で確認できます。
 
 自動監視が正常なら、mise が変更を記録し、リモートへの送信と取り込みを行います。別の clone から同じ変更を push する必要はありません。`Automatic capture` に警告が出たら、表示された診断と対処方法を確認してください。競合がある場合は、双方の変更を保全してから差分を確認します。[mise の同期仕様](https://mise.jdx.dev/dotfiles/sync.html)
 
@@ -217,7 +217,7 @@ README やセットアップページの変更は通常の Git 操作で反映�
 
 アプリのリポジトリで、テスト済みのコミットに未使用の `vX.Y.Z` タグを付け、そのタグを push します。`.github/workflows/release.yml` が ZIP と SHA-256 を GitHub Releases に公開し、アプリ側の `main` にある `mise.example.toml` を更新します。
 
-ワークフローが成功したら、公開された ZIP と `.sha256` をダウンロードします。macos 側で使うバージョンは次の手順で指定します。
+ワークフローが成功したら、公開された ZIP と `.sha256` をダウンロードします。dot 側で使うバージョンは次の手順で指定します。
 
 </details>
 
