@@ -13,7 +13,7 @@
 
 | 選択 | 構成 | 導入するもの |
 | --- | --- | --- |
-| `1` | 個人用 | 共通構成に加えて [Tart、Tailscale、mas、yt-dlp、Vivaldi、Bitwarden などの個人用ツールとアプリ](config/config.private.toml) |
+| `1` | 個人用 | 共通構成に加えて [Tart、Tailscale、mas、yt-dlp、Bitwarden などの個人用ツールとアプリ](config/config.private.toml) |
 | `2` | 仕事用 | [共通のツールとアプリ](config/config.toml)、[macOS 用の設定](config/config.macos.toml)、[仕事用の設定](config/config.work.toml) |
 
 標準のターミナル（zsh）で次のコマンドを実行し、用途を選びます。`sudo` は付けません。[セットアップページ](https://mkamono.github.io/dot/)では、用途を指定したコマンドをコピーできます。
@@ -105,16 +105,16 @@ gh auth login --hostname github.com --git-protocol https --web
 gh auth setup-git --hostname github.com
 ```
 
-### Vivaldi の設定を保存・復元する（個人用）
+### Vivaldi の設定を保存・復元する（個人用・仕事用）
 
-普段は Vivaldi の設定画面で変更します。個人用セットアップで登録した LaunchAgent がログイン時と約5分ごとに Default プロファイルを読み、変更があれば [config.toml](config/vivaldi/config.toml) を更新します。ファイルは mise dot が GitHub に同期します。複数台から同時に保存すると、別の Mac の設定で置き換わる可能性があります。
+普段は Vivaldi の設定画面で変更します。個人用・仕事用のどちらでも、セットアップで登録した LaunchAgent がログイン時と約5分ごとに Default プロファイルを読み、変更があれば [config.toml](config/vivaldi/config.toml) を更新します。ファイルは mise dot が GitHub に同期し、他の Mac にも反映されます。複数台から同時に保存すると、別の Mac の設定で置き換わる可能性があります。
 
 - 外観、テーマ、タブ、パネル、アドレスバーなどの設定は、インストール済みの Vivaldi の定義に沿って[設定の種類ごとに抽出](config/tools/capture.go)します。ショートカットは標準との差分を保存します。独自テーマは配色や数値設定などが対象で、背景画像やアイコン、Web パネルの内容は保存しません。
-- **新しいワークスペースの名前、絵文字、順序、URL ルールは事前登録なしで公開されます。** 前方一致、完全一致、部分一致の順序を保ちます。ユーザー情報、クエリ、フラグメント、パーセントエンコード、認証情報らしい文字列を含む URL はルールごと省きます。疑わしい名前は保存時に `Workspace` に置き換えます。検出には限界があるため、名前や URL のパスに秘密情報を含めないでください。
+- **ワークスペースと URL の振り分けルールは Mac ごとに管理します。** 保存も復元もせず、公開もされません。ワークスペースの切り替えショートカットとワークスペース機能の設定は、他の設定と同じく全 Mac で共有します。
 - 履歴、Cookie、ログイン情報、開いているタブ、端末固有のファイルパスは収集しません。プロファイル全体を Git に登録しないでください。
 - CSS は従来通り [css/](config/vivaldi/css/) を直接編集します。生成される config.toml は次の保存時に上書きされます。
-- 新しい Mac では Vivaldi を初めて開く前に個人用セットアップを実行します。Default の Preferences が既にある場合、セットアップは自動復元を省略します。手動復元は保存項目を既存設定に適用し、未管理の項目は残します。
-- 自動保存の状態は `launchctl print gui/$(id -u)/local.vivaldi.snapshot` の `last exit code`（成功時は 0）で確認できます。既存の Mac に追加するときは `mise -E macos -E private run vivaldi:install-snapshot` を実行します。
+- 新しい Mac では Vivaldi を初めて開く前にセットアップを実行します。Default の Preferences が既にある場合、セットアップは自動復元を省略します。手動復元は保存項目を既存設定に適用し、未管理の項目は残します。
+- 自動保存の状態は `launchctl print gui/$(id -u)/local.vivaldi.snapshot` の `last exit code`（成功時は 0）で確認できます。既存の Mac に追加するときは `mise -E macos run vivaldi:install-snapshot` を実行します。
 
 ### Vivaldi で Touch ID を使う場合（個人用）
 
@@ -176,10 +176,10 @@ gcloud --version
 | 変更内容 | 編集先 |
 | --- | --- |
 | 共通のツールとアプリ、Dock の自動非表示、Finder の表示形式 | `~/.config/mise/config.toml` |
-| 自作アプリのバージョンと起動設定、macOS の電源設定、Dock と Finder の defaults | `~/.config/mise/config.macos.toml` |
+| 自作アプリのバージョンと起動設定、macOS の電源設定、Dock と Finder の defaults、Vivaldi の導入と設定の保存 | `~/.config/mise/config.macos.toml` |
 | 個人用のツール、アプリとタスク | `~/.config/mise/config.private.toml` |
 | 仕事用のツール、アプリとタスク | `~/.config/mise/config.work.toml` |
-| Vivaldi の外観、ワークスペース、ショートカット | Vivaldi の設定画面で変更すると自動保存 |
+| Vivaldi の外観、ショートカット（ワークスペースと振り分けは Mac ごと） | Vivaldi の設定画面で変更すると自動保存 |
 | Rayvy、remap、Menu Bar Shelf | `mise dot paths` に表示される各アプリの設定ファイル |
 | プロジェクト固有の Python や Go | 各プロジェクトの `mise.toml` |
 | README、AGENTS.md、セットアップページ | dot の Git 作業ツリーにある `README.md`、`AGENTS.md`、`docs/` |
@@ -201,8 +201,8 @@ README やセットアップページの変更は通常の Git 操作で反映�
 | ツールを追加 | `mise use --path <設定ファイル> <ツール>@latest` |
 | Homebrew Cask を追加 | `mise bootstrap packages use --path <設定ファイル> brew-cask:<パッケージ名>` |
 | 同期された構成を適用 | `mise bootstrap --dry-run` で内容を確認してから `mise bootstrap` |
-| Vivaldi の設定を今すぐ保存 | `mise -E macos -E private run vivaldi:snapshot` |
-| Vivaldi の保存済み設定を復元 | ⌘Q で終了し、`mise -E macos -E private run vivaldi:apply` を実行してから起動 |
+| Vivaldi の設定を今すぐ保存 | `mise -E macos run vivaldi:snapshot` |
+| Vivaldi の保存済み設定を復元 | ⌘Q で終了し、`mise -E macos run vivaldi:apply` を実行してから起動 |
 
 ### Menu Bar Shelf の表示先を変更する
 

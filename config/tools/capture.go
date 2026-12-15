@@ -137,19 +137,3 @@ func safeURL(s string) bool {
 	u, err := url.Parse(s)
 	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != "" && u.User == nil
 }
-
-func (r route) safe() bool {
-	switch r.Type {
-	case "STARTSWITH", "EQUALS", "CONTAINS":
-	default:
-		return false
-	}
-	s := r.Expression
-	if strings.Contains(s, "://") {
-		return safeURL(s)
-	}
-	if s == "" || strings.ContainsAny(s, ":?#@%\\=;") || strings.ContainsFunc(s, unicode.IsSpace) || sensitive.MatchString(s) {
-		return false
-	}
-	return !strings.ContainsFunc(s, unicode.IsControl) && !strings.HasPrefix(s, "//") && !strings.HasPrefix(s, "/Users/") && !strings.HasPrefix(s, "/private/") && !strings.HasPrefix(s, "~/")
-}

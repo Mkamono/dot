@@ -17,9 +17,6 @@ COMMAND_PAGE_COPY_URL=["shift+meta+c"]
 COMMAND_WORKSPACE_SWITCH_1=["ctrl+1"]
 COMMAND_WORKSPACE_SWITCH_2=["ctrl+2"]
 COMMAND_WORKSPACE_SWITCH_3=["ctrl+3"]
-[[workspace]]
-id=913001
-name="Example"
 `
 	if err := os.WriteFile(filepath.Join(base, "config.toml"), []byte(fixture), 0600); err != nil {
 		t.Fatal(err)
@@ -36,7 +33,7 @@ name="Example"
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"9007199254740993", `"keep":true`, `"name":"manual"`, `"id":"manual"`, `"ctrl+1"`, `"ctrl+2"`, `"ctrl+3"`, `"COMMAND_PAGE_COPY_URL":{"shortcuts":["shift+meta+c"]}`} {
+	for _, want := range []string{"9007199254740993", `"id":913001,"keep":true`, `"name":"manual"`, `"id":"manual"`, `"ctrl+1"`, `"ctrl+2"`, `"ctrl+3"`, `"COMMAND_PAGE_COPY_URL":{"shortcuts":["shift+meta+c"]}`} {
 		if !bytes.Contains(first, []byte(want)) {
 			t.Errorf("missing %s", want)
 		}
@@ -104,7 +101,7 @@ func TestPublicSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, _ := json.Marshal(spec)
-	if bytes.Contains(data, []byte("private")) || len(spec.Preferences) != 1 || len(spec.Workspaces) != 2 || spec.Workspaces[0].Name != "旅行" || spec.Workspaces[0].Emoji != "🚃" || len(spec.Routes) != 1 || len(spec.Shortcuts) != 2 || spec.Shortcuts["COMMAND_CLEAR"] == nil || spec.Shortcuts["COMMAND_NEW"][0] != "shift+meta+c" {
+	if bytes.Contains(data, []byte("private")) || len(spec.Preferences) != 1 || len(spec.Shortcuts) != 2 || spec.Shortcuts["COMMAND_CLEAR"] == nil || spec.Shortcuts["COMMAND_NEW"][0] != "shift+meta+c" {
 		t.Fatalf("unexpected snapshot %s", data)
 	}
 	for _, bad := range []string{"{", "{}", "null", `{"vivaldi":{"actions":[{}]}}`} {
@@ -158,34 +155,15 @@ func TestSnapshotRoundTrip(t *testing.T) {
 	}
 }
 
-func TestRulePublication(t *testing.T) {
-	for _, s := range []string{"https://a:b@example.org/", "https://example.org/#private", "https://example.org/?code=abc", "https://example.org/%74oken/x", "https://example.org/invite/abc", "https://example.org/0123456789abcdef0123456789abcdef", "file:///Users/test", "/Users/me", "https://hooks.slack.com/services/foo", "token=abc", "https://example.org/auth/a"} {
-		if (route{Type: "CONTAINS", Expression: s}).safe() {
-			t.Errorf("unsafe rule accepted %q", s)
+func TestURLPublication(t *testing.T) {
+	for _, s := range []string{"https://a:b@example.org/", "https://example.org/#private", "https://example.org/?code=abc", "https://example.org/%74oken/x", "https://example.org/invite/abc", "https://example.org/0123456789abcdef0123456789abcdef", "file:///Users/test", "https://hooks.slack.com/services/foo", "https://example.org/auth/a"} {
+		if safeURL(s) {
+			t.Errorf("unsafe URL accepted %q", s)
 		}
 	}
-	for _, s := range []string{"https://app.example.org/", "http://localhost:8080/path", "example.com", "/docs/", "仕事"} {
-		if !(route{Type: "CONTAINS", Expression: s}).safe() {
-			t.Errorf("safe rule rejected %q", s)
-		}
-	}
-}
-
-func TestRuleOrder(t *testing.T) {
-	spec := preferences{Workspaces: []workspace{{ID: 2}, {ID: 1}}, Routes: []route{{1, "EQUALS", "https://example.org/a"}, {2, "STARTSWITH", "https://example.org/"}, {1, "CONTAINS", "example.org"}}}
-	ws := object{}
-	for range 2 {
-		if err := workspaces(ws, spec); err != nil {
-			t.Fatal(err)
-		}
-		rules := ws["link_routes"].([]any)
-		if len(rules) != 3 {
-			t.Fatal("duplicate rules")
-		}
-		for i, r := range spec.Routes {
-			if rules[i].(object)["type"] != r.Type {
-				t.Fatal("rule priority changed")
-			}
+	for _, s := range []string{"https://app.example.org/", "http://localhost:8080/path"} {
+		if !safeURL(s) {
+			t.Errorf("safe URL rejected %q", s)
 		}
 	}
 }

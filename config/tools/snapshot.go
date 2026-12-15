@@ -126,45 +126,5 @@ func extract(raw []byte, schema, defaults object) (preferences, error) {
 			out.Shortcuts[name] = keys
 		}
 	}
-	ws, _ := v["workspaces"].(object)
-	spaces, ok := ws["list"].([]any)
-	if ws == nil || (!ok && ws["list"] != nil) {
-		return out, invalid
-	}
-	rules, ok := ws["link_routes"].([]any)
-	if !ok && ws["link_routes"] != nil {
-		return out, invalid
-	}
-	for _, item := range spaces {
-		space, _ := item.(object)
-		id, _ := space["id"].(json.Number)
-		n, err := id.Int64()
-		if err != nil {
-			return out, invalid
-		}
-		name, _ := space["name"].(string)
-		emoji, _ := space["emoji"].(string)
-		if !safeLabel(name) {
-			name = "Workspace"
-		}
-		if !safeLabel(emoji) {
-			emoji = ""
-		}
-		out.Workspaces = append(out.Workspaces, workspace{ID: n, Name: name, Emoji: emoji})
-	}
-	for _, item := range rules {
-		rule, _ := item.(object)
-		id, _ := rule["workspaceId"].(json.Number)
-		n, err := id.Int64()
-		if err != nil {
-			continue
-		}
-		kind, _ := rule["type"].(string)
-		expr, _ := rule["expression"].(string)
-		r := route{WorkspaceID: n, Type: kind, Expression: expr}
-		if r.safe() && (n == 0 || slices.ContainsFunc(out.Workspaces, func(w workspace) bool { return w.ID == n })) {
-			out.Routes = append(out.Routes, r)
-		}
-	}
 	return out, nil
 }

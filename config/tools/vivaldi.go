@@ -9,26 +9,12 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/google/uuid"
 )
 
 type object = map[string]any
-type workspace struct {
-	ID    int64  `toml:"id"`
-	Name  string `toml:"name"`
-	Emoji string `toml:"emoji"`
-}
-type route struct {
-	WorkspaceID int64  `toml:"workspace_id"`
-	Type        string `toml:"type"`
-	Expression  string `toml:"expression"`
-}
 type preferences struct {
 	Preferences object              `toml:"preferences"`
 	Shortcuts   map[string][]string `toml:"shortcuts"`
-	Workspaces  []workspace         `toml:"workspace"`
-	Routes      []route             `toml:"route,omitempty"`
 }
 
 func readProfile(path string) ([]byte, error) {
@@ -168,11 +154,7 @@ func merge(data object, spec preferences, css string) error {
 		return err
 	}
 	appearance["css_ui_mods_directory"] = css
-	ws, err := child(v, "workspaces")
-	if err != nil {
-		return err
-	}
-	return workspaces(ws, spec)
+	return nil
 }
 
 func definitions() (object, error) {
@@ -275,78 +257,5 @@ func shortcuts(v object, bindings map[string][]string) error {
 		}
 		target["shortcuts"] = out
 	}
-	return nil
-}
-
-func (r route) id() string {
-	key := r.Expression
-	if r.Type != "STARTSWITH" {
-		key = r.Type + "\x00" + key
-	}
-	return uuid.NewSHA1(uuid.NameSpaceURL, []byte(key)).String()
-}
-
-func workspaces(ws object, spec preferences) error {
-	list, routes := []any{}, []any{}
-	existing := map[string]object{}
-	spaces, ok := ws["list"].([]any)
-	if !ok && ws["list"] != nil {
-		return errors.New("invalid workspace list")
-	}
-	for _, value := range spaces {
-		space, ok := value.(object)
-		if !ok || space["id"] == nil {
-			return errors.New("invalid workspace")
-		}
-		existing[fmt.Sprint(space["id"])] = space
-	}
-	managed := map[string]bool{}
-	for _, entry := range spec.Workspaces {
-		id := fmt.Sprint(entry.ID)
-		if managed[id] {
-			return fmt.Errorf("duplicate workspace %s", id)
-		}
-		managed[id] = true
-		space := existing[id]
-		if space == nil {
-			space = object{}
-		}
-		space["id"], space["name"], space["emoji"] = entry.ID, entry.Name, entry.Emoji
-		list = append(list, space)
-	}
-	seen := map[string]bool{}
-	for _, r := range spec.Routes {
-		if !r.safe() || (!managed[fmt.Sprint(r.WorkspaceID)] && r.WorkspaceID != 0) {
-			return errors.New("invalid workspace route")
-		}
-		if seen[r.id()] {
-			continue
-		}
-		seen[r.id()] = true
-		routes = append(routes, object{"id": r.id(), "type": r.Type, "expression": r.Expression, "workspaceId": r.WorkspaceID})
-	}
-	// Keep unrelated manual spaces and rules on an existing Mac.
-	for _, space := range spaces {
-		if !managed[fmt.Sprint(space.(object)["id"])] {
-			list = append(list, space)
-		}
-	}
-	old, ok := ws["link_routes"].([]any)
-	if !ok && ws["link_routes"] != nil {
-		return errors.New("invalid workspace rules")
-	}
-	for _, value := range old {
-		rule, ok := value.(object)
-		if !ok {
-			return errors.New("invalid workspace rule")
-		}
-		expression, _ := rule["expression"].(string)
-		kind, _ := rule["type"].(string)
-		id := (route{Type: kind, Expression: expression}).id()
-		if !seen[id] && rule["id"] != id {
-			routes = append(routes, rule)
-		}
-	}
-	ws["list"], ws["link_routes"] = list, routes
 	return nil
 }
