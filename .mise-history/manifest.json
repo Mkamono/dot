@@ -38,10 +38,39 @@
       ]
     },
     {
+      "path": "home/.config/rayvy/commands.toml",
+      "autosave": true,
+      "encrypt": false,
+      "variants": [
+        {
+          "os": [],
+          "profile": "private",
+          "default": false
+        },
+        {
+          "os": [],
+          "profile": "work",
+          "default": false
+        }
+      ]
+    },
+    {
       "path": "home/.config/rayvy/config.toml",
       "autosave": true,
       "encrypt": false,
       "variants": []
+    },
+    {
+      "path": "home/.config/rayvy/rayvy-codex.py",
+      "autosave": true,
+      "encrypt": false,
+      "variants": [
+        {
+          "os": [],
+          "profile": "private",
+          "default": false
+        }
+      ]
     },
     {
       "path": "home/.config/remap/config.json",

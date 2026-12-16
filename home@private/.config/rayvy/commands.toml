@@ -1,0 +1,14 @@
+[[commands]]
+name = "Ask Codex"
+alias = "c"
+command = "~/.config/rayvy/rayvy-codex.py"
+args = ["~/Documents/Codex/Rayvy"]
+requires = ["/Applications/ChatGPT.app", "~/.local/share/mise/installs/codex/latest/bin/codex", "/usr/bin/python3"]
+description = "Enter で実行し、完了後に ChatGPT で会話を開く"
+
+[[commands]]
+name = "Google Search"
+alias = "g"
+command = "/usr/bin/open"
+args = ["https://www.google.com/search?q={urlQuery}"]
+description = "既定のブラウザで Google 検索"
