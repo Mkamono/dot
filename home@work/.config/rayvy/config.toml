@@ -1,0 +1,40 @@
+[clipboard]
+enabled = true
+excluded_bundle_ids = []
+hotkey = 'cmd+shift+v'
+max_items = 100
+
+[launcher]
+hotkey = 'option+space'
+
+[[hotkeys]]
+bundle_id = 'com.apple.Terminal'
+key = 'option+t'
+
+[[hotkeys]]
+bundle_id = 'com.apple.systempreferences'
+key = 'option+i'
+
+[[hotkeys]]
+bundle_id = 'com.tinyspeck.slackmacgap'
+key = 'option+s'
+
+[[hotkeys]]
+bundle_id = 'com.mkamono.Pulse'
+key = 'option+p'
+
+[[hotkeys]]
+bundle_id = 'com.openai.codex'
+key = 'option+a'
+
+[[hotkeys]]
+bundle_id = 'com.vivaldi.Vivaldi'
+key = 'option+b'
+
+[[hotkeys]]
+bundle_id = 'com.vivaldi.Vivaldi.app.kjbdgfilnfhdoflbpgamdcdgpehopbep'
+key = 'option+c'
+
+[[hotkeys]]
+bundle_id = 'com.apple.finder'
+key = 'option+e'

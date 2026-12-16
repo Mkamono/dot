@@ -6,13 +6,6 @@
 
 [dotfiles."~/.config/rayvy/config.toml"]
 mode = "track"
-
-[dotfiles."~/.config/rayvy/auto-quit.toml"]
-mode = "track"
-variants = [{ profile = "private" }]
-
-[dotfiles."~/.config/rayvy/commands.toml"]
-mode = "track"
 variants = [{ profile = "private" }, { profile = "work" }]
 
 [dotfiles."~/.config/rayvy/rayvy-codex.py"]
