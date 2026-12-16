@@ -80,9 +80,9 @@ run_at_load = true
 process_type = "Interactive"
 
 [bootstrap.packages."macos-app:pulse"]
-version = "0.2.0"
+version = "0.2.1"
 url = "https://github.com/Mkamono/pulse/releases/download/v{{version}}/Pulse-{{version}}-arm64.zip"
-sha256 = "8571b32e007df5f944b7791bb3e2e43528649e08bebe8c454ab671c962e21c0e"
+sha256 = "b5df2f8d5ebda75cc1aae4064eea79728faa2c8d974c75fb957ffb52b17ef3b9"
 artifact = "Pulse.app"
 os = "macos/arm64"
 
