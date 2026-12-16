@@ -182,16 +182,20 @@ func (r release) apply(name, key string) error {
 
 func restart(name, app, executable string) error {
 	exe := filepath.Join(app, "Contents/MacOS", executable)
+	job := fmt.Sprintf("gui/%d/dev.mise.%s", os.Getuid(), name)
+	info, agentErr := exec.Command("/bin/launchctl", "print", job).Output()
 	pids, err := exec.Command("/usr/bin/pgrep", "-fx", regexp.QuoteMeta(exe)+"( .*)?").Output()
 	if err != nil {
 		var status *exec.ExitError
-		if errors.As(err, &status) && status.ExitCode() == 1 {
-			return nil
+		if !errors.As(err, &status) || status.ExitCode() != 1 {
+			return err
 		}
-		return err
+		// Not running: the package upgrade quits the old app, so an app with a login agent is started again.
+		if agentErr == nil {
+			return run("/bin/launchctl", "kickstart", job)
+		}
+		return nil
 	}
-	job := fmt.Sprintf("gui/%d/dev.mise.%s", os.Getuid(), name)
-	info, agentErr := exec.Command("/bin/launchctl", "print", job).Output()
 	managed := regexp.MustCompile(`(?m)^\s*pid = (\d+)$`).FindStringSubmatch(string(info))
 	for _, pid := range strings.Fields(string(pids)) {
 		if len(managed) == 0 || pid != managed[1] {
