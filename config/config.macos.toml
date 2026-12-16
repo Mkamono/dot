@@ -56,9 +56,9 @@ program = "/Applications/Rayvy.app/Contents/MacOS/Rayvy"
 run_at_load = true
 
 [bootstrap.packages."macos-app:koe"]
-version = "0.17.0"
+version = "0.18.0"
 url = "https://github.com/Mkamono/koe/releases/download/v{{version}}/Koe-{{version}}-arm64.zip"
-sha256 = "6d08c913c3b77466a9d9921d64c878aba5a17981baf02095e0877a4ea4adea4d"
+sha256 = "2a64087c1d486a495ead4e118f6df5fe85c27be3c5e0497db41a74d8e9b91f73"
 artifact = "Koe.app"
 os = "macos/arm64"
 
