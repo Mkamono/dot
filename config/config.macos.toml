@@ -45,9 +45,9 @@ TF_CLI_ARGS_apply = "--parallelism=50"
 "brew-cask:vivaldi" = "latest"
 
 [bootstrap.packages."macos-app:rayvy"]
-version = "0.23.0"
+version = "0.24.0"
 url = "https://github.com/Mkamono/rayvy/releases/download/v{{version}}/Rayvy-{{version}}-arm64.zip"
-sha256 = "90e2b5769810a7399c59753f45733e6ea71bfccd2b705a5dbe7892f27b47b2c7"
+sha256 = "bf2292e00ab1f6255d9ad247d662c56c14be1196287e92c1f9cac94e051fe0bd"
 artifact = "Rayvy.app"
 os = "macos/arm64"
 
@@ -68,9 +68,9 @@ run_at_load = true
 process_type = "Interactive"
 
 [bootstrap.packages."macos-app:remap"]
-version = "0.3.4"
+version = "0.4.0"
 url = "https://github.com/Mkamono/remap/releases/download/v{{version}}/remap-{{version}}-arm64.zip"
-sha256 = "6f7002d8a863a9f2cc36a2a8cc326700da5769aa456d0094200a54a9fbf82d58"
+sha256 = "bf4375d90e5ee5cce8893895921576d94c6cb7999b0653ee095af18b2ee87d48"
 artifact = "remap.app"
 os = "macos/arm64"
 
@@ -80,9 +80,9 @@ run_at_load = true
 process_type = "Interactive"
 
 [bootstrap.packages."macos-app:pulse"]
-version = "0.1.3"
+version = "0.1.4"
 url = "https://github.com/Mkamono/pulse/releases/download/v{{version}}/Pulse-{{version}}-arm64.zip"
-sha256 = "7002c24a7864e219839a0149d28454030148dd8d009a4b39f77c285c87e1e0e3"
+sha256 = "edf2f55168e0eff3698e029f86fcb98ed1492302b313acf94168b2b2ba1333b2"
 artifact = "Pulse.app"
 os = "macos/arm64"
 
