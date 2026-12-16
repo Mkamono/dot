@@ -36,3 +36,7 @@ key = 'option+b'
 [[hotkeys]]
 bundle_id = 'com.vivaldi.Vivaldi.app.kjbdgfilnfhdoflbpgamdcdgpehopbep'
 key = 'option+c'
+
+[[hotkeys]]
+bundle_id = 'com.apple.finder'
+key = 'option+e'
