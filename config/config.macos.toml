@@ -69,9 +69,9 @@ run_at_load = true
 process_type = "Interactive"
 
 [bootstrap.packages."macos-app:remap"]
-version = "0.3.3"
+version = "0.3.4"
 url = "https://github.com/Mkamono/remap/releases/download/v{{version}}/remap-{{version}}-arm64.zip"
-sha256 = "1643cf6aafe974002612149ab7b739d2c35fa87fa4a300a690b3e6bc2344b139"
+sha256 = "6f7002d8a863a9f2cc36a2a8cc326700da5769aa456d0094200a54a9fbf82d58"
 artifact = "remap.app"
 os = "macos/arm64"
 
@@ -81,16 +81,16 @@ run_at_load = true
 process_type = "Interactive"
 
 [bootstrap.packages."macos-app:pulse"]
-version = "0.1.2"
+version = "0.1.3"
 url = "https://github.com/Mkamono/pulse/releases/download/v{{version}}/Pulse-{{version}}-arm64.zip"
-sha256 = "f5839b478029be509ca885807dca3ec131c71428f431f810746e87e2cd5c1d16"
+sha256 = "7002c24a7864e219839a0149d28454030148dd8d009a4b39f77c285c87e1e0e3"
 artifact = "Pulse.app"
 os = "macos/arm64"
 
 [bootstrap.packages."macos-app:menu-bar-shelf"]
-version = "0.3.1"
+version = "0.3.2"
 url = "https://github.com/Mkamono/menu-bar-shelf/releases/download/v{{version}}/MenuBarShelf-{{version}}-arm64.zip"
-sha256 = "16a7e82b5664988e856439e1dd24e917709c47878166e243ea0b2c34aae7048e"
+sha256 = "4c66131396a381cff89ae76abd8a1fe0d2da1f5de6339eb7d1ac006488f88d9b"
 artifact = "Menu Bar Shelf.app"
 os = "macos/arm64"
 
