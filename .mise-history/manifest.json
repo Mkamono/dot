@@ -84,7 +84,6 @@
   ],
   "recipients": [],
   "permissions": {
-    "home@private/.config/menu-bar-shelf/config.json": 384,
-    "home@private/.config/rayvy/auto-quit.toml": 384
+    "home@private/.config/menu-bar-shelf/config.json": 384
   }
 }
