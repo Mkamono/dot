@@ -45,9 +45,9 @@ TF_CLI_ARGS_apply = "--parallelism=50"
 "brew-cask:vivaldi" = "latest"
 
 [bootstrap.packages."macos-app:rayvy"]
-version = "0.18.4"
+version = "0.19.0"
 url = "https://github.com/Mkamono/rayvy/releases/download/v{{version}}/Rayvy-{{version}}-arm64.zip"
-sha256 = "4e66e9a03c1f1c2503d9d9013ae7fadfecaf760e62a0d89b9dbfabd332825472"
+sha256 = "dde7964a7e08a96f8ffcb6e6cee0dfa682815f38c2a0b08fb09937899e88b081"
 artifact = "Rayvy.app"
 os = "macos/arm64"
 
@@ -87,9 +87,9 @@ artifact = "Pulse.app"
 os = "macos/arm64"
 
 [bootstrap.packages."macos-app:menu-bar-shelf"]
-version = "0.3.2"
+version = "0.3.3"
 url = "https://github.com/Mkamono/menu-bar-shelf/releases/download/v{{version}}/MenuBarShelf-{{version}}-arm64.zip"
-sha256 = "4c66131396a381cff89ae76abd8a1fe0d2da1f5de6339eb7d1ac006488f88d9b"
+sha256 = "36c77517d29262521e0dc4e17260774e0495791b01ce06a4a6deafa647ea64f4"
 artifact = "Menu Bar Shelf.app"
 os = "macos/arm64"
 
