@@ -57,7 +57,13 @@ func update(names []string, install bool) error {
 		args = append(args, pkg)
 	}
 	if install {
-		if err := run(filepath.Join(home, ".local/bin/mise"), args...); err != nil {
+		mise := filepath.Join(home, ".local/bin/mise")
+		if err := run(mise, args...); err != nil {
+			return err
+		}
+		// apply installs only missing packages; upgrade moves installed ones to the pinned version.
+		args[3] = "upgrade"
+		if err := run(mise, args...); err != nil {
 			return err
 		}
 	}
