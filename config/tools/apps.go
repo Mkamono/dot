@@ -56,6 +56,15 @@ func update(names []string, install bool) error {
 		}
 		args = append(args, pkg)
 	}
+	// The upgrade swaps in an unsigned build. Anything launchd (or the quitting app) restarts from it dies with
+	// OS_REASON_CODESIGNING and launchd then unloads the job, so remember what ran and take the job out first.
+	running := map[string]bool{}
+	for _, name := range names {
+		running[name] = releases[name].isRunning(name)
+		if install {
+			_ = exec.Command("/bin/launchctl", "bootout", job(name)).Run()
+		}
+	}
 	if install {
 		mise := filepath.Join(home, ".local/bin/mise")
 		if err := run(mise, args...); err != nil {
@@ -71,12 +80,20 @@ func update(names []string, install bool) error {
 	if err != nil {
 		return err
 	}
+	var failed error
 	for _, name := range names {
-		if err := releases[name].apply(name, key); err != nil {
-			return fmt.Errorf("%s: %w", name, err)
+		swapped, err := releases[name].apply(name, key)
+		if err != nil {
+			failed = errors.Join(failed, fmt.Errorf("%s: %w", name, err))
+		}
+		// Bring back what ran before, even when signing failed (the job was unloaded above).
+		if running[name] && (swapped || install) {
+			if rerr := releases[name].relaunch(name); rerr != nil {
+				failed = errors.Join(failed, fmt.Errorf("%s: restart: %w", name, rerr))
+			}
 		}
 	}
-	return nil
+	return failed
 }
 
 func (r release) unpack(name, tmp string) error {
@@ -145,67 +162,63 @@ func sign(name, path, key string) error {
 	return verify(name, path, key)
 }
 
-func (r release) apply(name, key string) error {
+func (r release) apply(name, key string) (bool, error) {
 	app := filepath.Join("/Applications", r.Artifact)
-	exe, err := bundle(name, app)
+	_, err := bundle(name, app)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if verify(name, app, key) == nil {
 		fmt.Println(name, "already signed")
-		return nil
+		return false, nil
 	}
 	tmp, err := os.MkdirTemp("/Applications", ".mise-sign-*")
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer os.RemoveAll(tmp)
 	if err := r.unpack(name, tmp); err != nil {
-		return err
+		return false, err
 	}
 	staged := filepath.Join(tmp, r.Artifact)
 	if _, err := bundle(name, staged); err != nil {
-		return err
+		return false, err
 	}
 	if err := run("/usr/bin/diff", "-qr", staged, app); err != nil {
-		return err
+		return false, err
 	}
 	if err := sign(name, staged, key); err != nil {
-		return err
+		return false, err
 	}
 	if err := unix.RenamexNp(staged, app, unix.RENAME_SWAP); err != nil {
-		return err
+		return false, err
 	}
 	fmt.Println(name, "signed")
-	return restart(name, app, exe)
+	return true, nil
 }
 
-func restart(name, app, executable string) error {
-	exe := filepath.Join(app, "Contents/MacOS", executable)
-	job := fmt.Sprintf("gui/%d/dev.mise.%s", os.Getuid(), name)
-	info, agentErr := exec.Command("/bin/launchctl", "print", job).Output()
-	pids, err := exec.Command("/usr/bin/pgrep", "-fx", regexp.QuoteMeta(exe)+"( .*)?").Output()
+func job(name string) string { return fmt.Sprintf("gui/%d/dev.mise.%s", os.Getuid(), name) }
+
+func agentPlist(name string) string {
+	return filepath.Join(home, "Library/LaunchAgents", "dev.mise."+name+".plist")
+}
+
+// isRunning reports whether the installed app's executable has a live process.
+func (r release) isRunning(name string) bool {
+	app := filepath.Join("/Applications", r.Artifact)
+	exe, err := bundle(name, app)
 	if err != nil {
-		var status *exec.ExitError
-		if !errors.As(err, &status) || status.ExitCode() != 1 {
-			return err
-		}
-		// Not running: the package upgrade quits the old app, so an app with a login agent is started again.
-		if agentErr == nil {
-			return run("/bin/launchctl", "kickstart", job)
-		}
-		return nil
+		return false
 	}
-	managed := regexp.MustCompile(`(?m)^\s*pid = (\d+)$`).FindStringSubmatch(string(info))
-	for _, pid := range strings.Fields(string(pids)) {
-		if len(managed) == 0 || pid != managed[1] {
-			if err := run("/bin/kill", "-TERM", pid); err != nil {
-				return err
-			}
-		}
+	return exec.Command("/usr/bin/pgrep", "-fx", regexp.QuoteMeta(filepath.Join(app, "Contents/MacOS", exe))+"( .*)?").Run() == nil
+}
+
+// relaunch starts the signed app. launchd pins a job to the cdhash it was loaded with, so an app with a login
+// agent is loaded again from its plist; one without is opened directly.
+func (r release) relaunch(name string) error {
+	if _, err := os.Stat(agentPlist(name)); err == nil {
+		_ = exec.Command("/bin/launchctl", "bootout", job(name)).Run()
+		return run("/bin/launchctl", "bootstrap", fmt.Sprintf("gui/%d", os.Getuid()), agentPlist(name))
 	}
-	if agentErr == nil {
-		return run("/bin/launchctl", "kickstart", "-k", job)
-	}
-	return run("/usr/bin/open", "-n", app)
+	return run("/usr/bin/open", "-n", filepath.Join("/Applications", r.Artifact))
 }
