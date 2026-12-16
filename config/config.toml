@@ -11,6 +11,14 @@ mode = "track"
 mode = "track"
 variants = [{ profile = "private" }]
 
+[dotfiles."~/.config/rayvy/commands.toml"]
+mode = "track"
+variants = [{ profile = "private" }, { profile = "work" }]
+
+[dotfiles."~/.config/rayvy/rayvy-codex.py"]
+mode = "track"
+variants = [{ profile = "private" }]
+
 [history]
 exclude = ["~/.config/mise/miserc.toml"]
 

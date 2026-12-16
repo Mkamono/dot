@@ -1,3 +1,4 @@
+local_commands = true
 local_auto_quit = true
 
 [clipboard]
