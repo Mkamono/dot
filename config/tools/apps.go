@@ -62,7 +62,7 @@ func update(names []string, install bool) error {
 			return err
 		}
 		// apply installs only missing packages; upgrade moves installed ones to the pinned version.
-		args[3] = "upgrade"
+		args[4] = "upgrade"
 		if err := run(mise, args...); err != nil {
 			return err
 		}
