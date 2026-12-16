@@ -67,6 +67,7 @@
   "recipients": [],
   "permissions": {
     "home@private/.config/menu-bar-shelf/config.json": 384,
+    "home@private/.config/rayvy/config.toml": 384,
     "home@work/.config/rayvy/config.toml": 384
   }
 }

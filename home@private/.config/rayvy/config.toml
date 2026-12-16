@@ -1,0 +1,68 @@
+[clipboard]
+enabled = true
+excluded_bundle_ids = []
+hotkey = 'cmd+shift+v'
+max_items = 100
+
+[launcher]
+hotkey = 'option+space'
+
+[[hotkeys]]
+bundle_id = 'com.apple.Terminal'
+key = 'option+t'
+
+[[hotkeys]]
+bundle_id = 'com.apple.systempreferences'
+key = 'option+i'
+
+[[hotkeys]]
+bundle_id = 'com.tinyspeck.slackmacgap'
+key = 'option+s'
+
+[[hotkeys]]
+bundle_id = 'com.mkamono.Pulse'
+key = 'option+p'
+
+[[hotkeys]]
+bundle_id = 'com.openai.codex'
+key = 'option+a'
+
+[[hotkeys]]
+bundle_id = 'com.vivaldi.Vivaldi'
+key = 'option+b'
+
+[[hotkeys]]
+bundle_id = 'com.vivaldi.Vivaldi.app.kjbdgfilnfhdoflbpgamdcdgpehopbep'
+key = 'option+c'
+
+[[hotkeys]]
+bundle_id = 'com.apple.finder'
+key = 'option+e'
+
+[auto_quit]
+'app.zen-browser.zen' = 1800
+'com.apple.ActivityMonitor' = 60
+'com.apple.Terminal' = 180
+'com.apple.systempreferences' = 300
+'com.mkamono.Pulse' = 300
+'com.spotify.client' = 180
+'io.tailscale.ipn.macsys' = 300
+
+[auto_quit_playback]
+'com.apple.ActivityMonitor' = false
+'com.apple.Terminal' = false
+
+[[commands]]
+name = "Ask Codex"
+alias = "c"
+command = "~/.config/rayvy/rayvy-codex.py"
+args = ["~/Documents/Codex/Rayvy"]
+requires = ["/Applications/ChatGPT.app", "~/.local/share/mise/installs/codex/latest/bin/codex", "/usr/bin/python3"]
+description = "Enter で実行し、完了後に ChatGPT で会話を開く"
+
+[[commands]]
+name = "Google Search"
+alias = "g"
+command = "/usr/bin/open"
+args = ["https://www.google.com/search?q={urlQuery}"]
+description = "既定のブラウザで Google 検索"
