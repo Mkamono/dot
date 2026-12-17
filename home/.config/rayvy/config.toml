@@ -13,6 +13,9 @@ excluded_bundle_ids = []
 hotkey = 'cmd+shift+v'
 max_items = 100
 
+[command_shortcuts]
+'notifications.dismiss' = 'option+['
+
 [launcher]
 hotkey = 'option+space'
 
