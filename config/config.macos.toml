@@ -87,9 +87,9 @@ artifact = "Pulse.app"
 os = "macos/arm64"
 
 [bootstrap.packages."macos-app:menu-bar-shelf"]
-version = "0.3.4"
+version = "0.4.0"
 url = "https://github.com/Mkamono/menu-bar-shelf/releases/download/v{{version}}/MenuBarShelf-{{version}}-arm64.zip"
-sha256 = "4a043ff28e743fabbbad3fb3e140a8c59a9f891f13a9c9c0208b662620cc6480"
+sha256 = "8dd20fce4db168b29c3fc69aee927e5d2127b9259f16cbf8ae3458c6f81dfdda"
 artifact = "Menu Bar Shelf.app"
 os = "macos/arm64"
 
