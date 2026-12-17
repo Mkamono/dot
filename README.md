@@ -160,7 +160,7 @@ gcloud --version
 
 - **Rayvy** — 個人用では ⌥B で Vivaldi が開きます。⌘⇧V でクリップボード履歴が開き、⌥＋矢印キーでウインドウを配置できます。
 - **remap** — 設定したとおりにキーが変換されます。
-- **Menu Bar Shelf** — メニューバーのアイコンを折りたたみ、別バーに表示できます。
+- **Menu Bar Shelf** — [アイコンの配置](https://github.com/Mkamono/menu-bar-shelf#初回の並べ替え)は Mac ごとに行います。Shelf を左クリックして折りたたみ、ポインタを重ねると別バーが開きます。
 - **Koe** — Control を短く2回押すと録音が始まり、録音中に Control を単独で1回押して離すと停止します。2回目を長押しすると離した時点で停止します。⌃⌥V も使えます。初回のみ実行環境とモデルをダウンロードします。
 - **Finder** — 指定した順序で項目が並びます。
 - **Arrove Duo（個人用）** — 利用する場合は Dock から起動し、Tailscale 経由で接続できます。
@@ -203,12 +203,6 @@ README やセットアップページの変更は通常の Git 操作で反映�
 | 同期された構成を適用 | `mise bootstrap --dry-run` で内容を確認してから `mise bootstrap` |
 | Vivaldi の設定を今すぐ保存 | `mise -E macos run vivaldi:snapshot` |
 | Vivaldi の保存済み設定を復元 | ⌘Q で終了し、`mise -E macos run vivaldi:apply` を実行してから起動 |
-
-### Menu Bar Shelf の表示先を変更する
-
-ログイン時に起動する Menu Bar Shelf のアイコンを右クリックし、「表示するアプリを設定…」を選びます。対象アプリの起動後も表示が変わらない場合は「同期した設定を再適用」を選んでください。
-
-個人用の Mac 間では、別バーに置くアプリのバンドル ID を `~/.config/menu-bar-shelf/config.json` で同期します。ID は公開されます。アクセシビリティと画面収録の許可は Mac ごとに必要です。
 
 ## 自作アプリの更新
 
