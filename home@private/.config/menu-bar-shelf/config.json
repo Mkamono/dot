@@ -1,8 +1,0 @@
-{
-  "separateBar" : [
-    "com.bitwarden.desktop",
-    "com.google.drivefs",
-    "io.tailscale.ipn.macsys",
-    "leits.MeetingBar"
-  ]
-}
