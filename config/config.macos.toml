@@ -45,9 +45,9 @@ TF_CLI_ARGS_apply = "--parallelism=50"
 "brew-cask:vivaldi" = "latest"
 
 [bootstrap.packages."macos-app:rayvy"]
-version = "0.21.0"
+version = "0.25.1"
 url = "https://github.com/Mkamono/rayvy/releases/download/v{{version}}/Rayvy-{{version}}-arm64.zip"
-sha256 = "c8ca3a3c85e5456633ea0dc5a279f6c4024e8246550c1656d3298d78f556dab5"
+sha256 = "c4392539f93d492dc3264dde5be958c2734142966d4fe08f3efe2cf031348795"
 artifact = "Rayvy.app"
 os = "macos/arm64"
 
