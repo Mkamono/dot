@@ -14,18 +14,6 @@
       "variants": []
     },
     {
-      "path": "home/.config/menu-bar-shelf/config.json",
-      "autosave": true,
-      "encrypt": false,
-      "variants": [
-        {
-          "os": [],
-          "profile": "private",
-          "default": false
-        }
-      ]
-    },
-    {
       "path": "home/.config/rayvy/config.toml",
       "autosave": true,
       "encrypt": false,
@@ -66,7 +54,6 @@
   ],
   "recipients": [],
   "permissions": {
-    "home@private/.config/menu-bar-shelf/config.json": 384,
     "home@private/.config/rayvy/config.toml": 384,
     "home@work/.config/rayvy/config.toml": 384
   }
