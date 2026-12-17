@@ -1,5 +1,11 @@
-local_commands = true
 local_auto_quit = true
+local_commands = true
+
+[auto_quit]
+'com.microsoft.VSCode' = 300
+
+[auto_quit_playback]
+'com.microsoft.VSCode' = false
 
 [clipboard]
 enabled = true
