@@ -158,7 +158,7 @@ gcloud --version
 
 ### アプリの動作確認
 
-- **Rayvy** — 個人用では ⌥B で Zen が開きます。⌘⇧V でクリップボード履歴が開き、⌥＋矢印キーでウインドウを配置できます。
+- **Rayvy** — 個人用では ⌥B で Vivaldi が開きます。⌘⇧V でクリップボード履歴が開き、⌥＋矢印キーでウインドウを配置できます。
 - **remap** — 設定したとおりにキーが変換されます。
 - **Menu Bar Shelf** — メニューバーのアイコンを折りたたみ、別バーに表示できます。
 - **Koe** — Control を短く2回押すと録音が始まり、録音中に Control を単独で1回押して離すと停止します。2回目を長押しすると離した時点で停止します。⌃⌥V も使えます。初回のみ実行環境とモデルをダウンロードします。
@@ -228,7 +228,7 @@ README やセットアップページの変更は通常の Git 操作で反映�
 
 **自作ツール共通の公開方針** — この Mac で作業するときは、ローカルでテスト、ビルド、配布ファイルの検証を行い、この Mac から GitHub Releases に公開します。Mac が使えないときは GitHub ホストのランナーで公開します。この Mac はセルフホステッドランナーに登録しません。
 
-公開前に対象リポジトリの README と CI の結果を確認します。以下の5つのアプリは、タグを push しただけでは公開されません。同じ版をローカルと GitHub Actions の両方から公開しないでください。
+公開前に対象リポジトリの開発・リリース手順と CI の結果を確認します。以下の5つのアプリは、タグを push しただけでは公開されません。同じ版をローカルと GitHub Actions の両方から公開しないでください。
 
 <details>
 <summary>アプリごとの公開方法</summary>
@@ -237,8 +237,8 @@ README やセットアップページの変更は通常の Git 操作で反映�
 
 | アプリ | この Mac から公開するコマンド | バージョンの指定方法 |
 | --- | --- | --- |
-| [Koe](https://github.com/Mkamono/koe#リリース) | `scripts/release.sh --publish` | 事前に `Resources/Info.plist` のバージョンとビルド番号を更新 |
-| [Rayvy](https://github.com/Mkamono/rayvy#リリース)、[Pulse](https://github.com/Mkamono/pulse#リリース)、[remap](https://github.com/Mkamono/remap#リリース)、[Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf#リリース) | `scripts/release.sh --publish X.Y.Z` | 引数で指定。公開後に各リポジトリの `mise.example.toml` も更新 |
+| [Koe](https://github.com/Mkamono/koe/blob/main/docs/development.md#リリース) | `scripts/release.sh --publish` | 事前に `Resources/Info.plist` のバージョンとビルド番号を更新 |
+| [Rayvy](https://github.com/Mkamono/rayvy/blob/main/docs/development.md#リリース)、[Pulse](https://github.com/Mkamono/pulse/blob/main/docs/development.md#リリース)、[remap](https://github.com/Mkamono/remap/blob/main/docs/development.md#リリース)、[Menu Bar Shelf](https://github.com/Mkamono/menu-bar-shelf/blob/main/docs/development.md#リリース) | `scripts/release.sh --publish X.Y.Z` | 引数で指定。公開後に各リポジトリの `mise.example.toml` も更新 |
 
 この Mac が使えないときは、対象リポジトリの最新の main から次の手順で公開します。
 
