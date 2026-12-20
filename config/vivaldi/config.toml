@@ -6,7 +6,7 @@
 'panels.position' = 1
 'panels.show_toggle' = false
 'panels.window_defaults.barVisible' = true
-'panels.window_defaults.width' = 0
+'panels.window_defaults.width' = 400
 'status_bar.display' = 2
 'tabs.bar.expand_on_hover' = true
 'tabs.bar.position' = 1
