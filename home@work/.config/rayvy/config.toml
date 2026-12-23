@@ -50,3 +50,7 @@ key = 'option+c'
 [[hotkeys]]
 bundle_id = 'com.apple.finder'
 key = 'option+e'
+
+[[hotkeys]]
+bundle_id = 'notion.id'
+key = 'option+n'
